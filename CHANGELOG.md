@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [2.1.1] - 2026-07-09
+
+### Changed
+
+- Shared location resolution (`resolve_coords_from_entities`), config-flow schema builder, cheapest-station record helper, and geo site lookup helper to reduce duplicated logic.
+- API site-details and pricing fetches run concurrently in the coordinator.
+
+### Fixed
+
+- HACS validation on pull requests (pin `hacs/action@22.5.0`, checkout before validate).
+- Coverage CI now fails correctly when pytest fails (`pipefail`).
+
 ## [2.1.0] - 2026-05-30
 
 ### Added
