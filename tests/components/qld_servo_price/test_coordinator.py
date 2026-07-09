@@ -617,13 +617,14 @@ def test_process_raw_data_and_filter_to_zone_branches():
 
 
 def test_coords_from_state_missing_and_invalid_values():
-    module = _load_coordinator_module()
-    assert module.coords_from_state(None) == (None, None)
-    assert module.coords_from_state(SimpleNamespace(attributes={})) == (
+    _load_coordinator_module()
+    util = sys.modules["custom_components.qld_servo_price.util"]
+    assert util.coords_from_state(None) == (None, None)
+    assert util.coords_from_state(SimpleNamespace(attributes={})) == (
         None,
         None,
     )
-    assert module.coords_from_state(
+    assert util.coords_from_state(
         SimpleNamespace(attributes={"latitude": "x", "longitude": 1})
     ) == (None, None)
 
