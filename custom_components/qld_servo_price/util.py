@@ -85,6 +85,38 @@ def fuel_label_for_id(fuel_id: str) -> str:
     return str(fuel_info["label"])
 
 
+def resolve_coords_from_entities(
+    hass: Any,
+    *,
+    location_entity: str | None,
+    zone_entity: str | None,
+    fallback_lat: Any = None,
+    fallback_lon: Any = None,
+) -> tuple[float | None, float | None, str | None]:
+    """Resolve coordinates from location entity, zone, then optional stored fallbacks."""
+    if location_entity:
+        location_state = hass.states.get(location_entity)
+        if location_state:
+            lat, lon = coords_from_state(location_state)
+            if lat is not None and lon is not None:
+                return lat, lon, location_entity
+
+    if zone_entity:
+        zone_state = hass.states.get(zone_entity)
+        if zone_state:
+            lat, lon = coords_from_state(zone_state)
+            if lat is not None and lon is not None:
+                return lat, lon, zone_entity
+
+    if fallback_lat is not None and fallback_lon is not None:
+        try:
+            return float(fallback_lat), float(fallback_lon), None
+        except (TypeError, ValueError):
+            return None, None, None
+
+    return None, None, None
+
+
 def resolve_location_from_input(
     hass: Any,
     user_input: dict[str, Any],

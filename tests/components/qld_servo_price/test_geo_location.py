@@ -275,8 +275,9 @@ def test_async_setup_entry_enabled_adds_entities():
     assert added[0].unique_id == "qld_servo_price_geo_e2_12_1"
 
 
-def test_remove_stale_geo_entities_branches():
-    mod = _load_geo_location_module()
+def test_remove_stale_geo_registry_entities_branches():
+    _load_geo_location_module()
+    util = sys.modules["custom_components.qld_servo_price.util"]
     removed: list[str] = []
 
     stale = SimpleNamespace(
@@ -305,10 +306,11 @@ def test_remove_stale_geo_entities_branches():
         [stale, other_entry_prefix, no_uid, wrong_prefix] if eid == "entry1" else []
     )
 
-    mod._remove_stale_geo_entities(
+    util.remove_stale_registry_entities(
         SimpleNamespace(),
         SimpleNamespace(entry_id="entry1"),
         {"qld_servo_price_geo_entry1_12_1"},
+        unique_id_prefix="qld_servo_price_geo_entry1_",
     )
     assert removed == ["geo.stale"]
 
