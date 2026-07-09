@@ -25,9 +25,24 @@ from .const import (
     LOCATION_ENTITY,
     ZONE,
 )
-from .util import coords_from_state, get_entry_value
+from .util import get_entry_value, resolve_coords_from_entities
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _cheapest_station_entry(
+    site: dict[str, Any], site_id: str, price: float
+) -> dict[str, Any]:
+    """Build a cheapest-price station record from raw API site fields."""
+    return {
+        "price": price,
+        "site_id": site_id,
+        "name": site.get("N"),
+        "address": site.get("A"),
+        "postcode": site.get("P"),
+        "latitude": site.get("Lat"),
+        "longitude": site.get("Lng"),
+    }
 
 
 class QldFuelAuthError(Exception):
@@ -141,25 +156,16 @@ class QldFuelDataUpdateCoordinator(DataUpdateCoordinator):  # type: ignore[misc]
     def resolve_entry_coords(self) -> tuple[float | None, float | None, str | None]:
         """Resolve coordinates from location entity, then zone, then stored values."""
         location_entity = get_entry_value(self.entry, LOCATION_ENTITY)
-        if location_entity:
-            location_state = self.hass.states.get(location_entity)
-            lat, lon = coords_from_state(location_state)
-            if lat is not None and lon is not None:
-                return lat, lon, location_entity
-
         zone_entity = get_entry_value(self.entry, ZONE)
-        if zone_entity:
-            zone_state = self.hass.states.get(zone_entity)
-            lat, lon = coords_from_state(zone_state)
-            if lat is not None and lon is not None:
-                return lat, lon, zone_entity
-
-        lat = get_entry_value(self.entry, CONF_LATITUDE, self.hass.config.latitude)
-        lon = get_entry_value(self.entry, CONF_LONGITUDE, self.hass.config.longitude)
-        try:
-            return float(lat), float(lon), None
-        except (TypeError, ValueError):
-            return None, None, None
+        fallback_lat = get_entry_value(self.entry, CONF_LATITUDE, self.hass.config.latitude)
+        fallback_lon = get_entry_value(self.entry, CONF_LONGITUDE, self.hass.config.longitude)
+        return resolve_coords_from_entities(
+            self.hass,
+            location_entity=location_entity if isinstance(location_entity, str) else None,
+            zone_entity=zone_entity if isinstance(zone_entity, str) else None,
+            fallback_lat=fallback_lat,
+            fallback_lon=fallback_lon,
+        )
 
     async def async_setup_location_listener(self) -> None:
         """Track location entity changes and recompute local derived data from cache."""
@@ -314,8 +320,7 @@ class QldFuelDataUpdateCoordinator(DataUpdateCoordinator):  # type: ignore[misc]
                 f"{base_url}/Price/GetSitesPrices?countryId=21&geoRegionLevel=3&geoRegionId=1",
             ]
 
-            results = []
-            for url in urls:
+            async def _fetch_json(url: str) -> Any:
                 async with session.get(url, headers=headers) as response:
                     if response.status in (401, 403):
                         _LOGGER.error(
@@ -328,7 +333,9 @@ class QldFuelDataUpdateCoordinator(DataUpdateCoordinator):  # type: ignore[misc]
                             "Queensland fuel price API returned status %s", response.status
                         )
                         raise QldFuelConnectionError(f"API Error {response.status}")
-                    results.append(await response.json())
+                    return await response.json()
+
+            results = await asyncio.gather(*[_fetch_json(url) for url in urls])
 
             return {
                 "sites": results[0].get("S", []),
@@ -363,15 +370,7 @@ class QldFuelDataUpdateCoordinator(DataUpdateCoordinator):  # type: ignore[misc]
 
             if f_id not in global_cheapest or display_price < global_cheapest[f_id]["price"]:
                 s_info = site_lookup.get(s_id, {})
-                global_cheapest[f_id] = {
-                    "price": display_price,
-                    "site_id": s_id,
-                    "name": s_info.get("N"),
-                    "address": s_info.get("A"),
-                    "postcode": s_info.get("P"),
-                    "latitude": s_info.get("Lat"),
-                    "longitude": s_info.get("Lng"),
-                }
+                global_cheapest[f_id] = _cheapest_station_entry(s_info, s_id, display_price)
 
             price_map.setdefault(s_id, []).append(clean_price_entry)
 
@@ -419,15 +418,7 @@ class QldFuelDataUpdateCoordinator(DataUpdateCoordinator):  # type: ignore[misc]
                 }
 
                 if f_id not in local_cheapest or price < local_cheapest[f_id]["price"]:
-                    local_cheapest[f_id] = {
-                        "price": price,
-                        "site_id": s_id,
-                        "name": site.get("N"),
-                        "address": site.get("A"),
-                        "postcode": site.get("P"),
-                        "latitude": site.get("Lat"),
-                        "longitude": site.get("Lng"),
-                    }
+                    local_cheapest[f_id] = _cheapest_station_entry(site, s_id, price)
 
             filtered_sites[s_id] = {
                 "name": site.get("N"),

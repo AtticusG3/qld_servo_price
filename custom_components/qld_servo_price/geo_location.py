@@ -55,18 +55,6 @@ def geo_entities_enabled(entry: ConfigEntry) -> bool:
     return bool(get_entry_value(entry, ENABLE_GEO_ENTITIES, False))
 
 
-def _remove_stale_geo_entities(
-    hass: HomeAssistant, entry: ConfigEntry, active_unique_ids: set[str]
-) -> None:
-    """Remove geo_location registry entries for this config entry that are no longer active."""
-    remove_stale_registry_entities(
-        hass,
-        entry,
-        active_unique_ids,
-        unique_id_prefix=f"{DOMAIN}_geo_{entry.entry_id}_",
-    )
-
-
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
@@ -74,7 +62,12 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
 
     if not geo_entities_enabled(entry):
-        _remove_stale_geo_entities(hass, entry, set())
+        remove_stale_registry_entities(
+            hass,
+            entry,
+            set(),
+            unique_id_prefix=f"{DOMAIN}_geo_{entry.entry_id}_",
+        )
         return
 
     chosen_fuels = get_entry_value(entry, FUEL_TYPES, [])
@@ -88,7 +81,12 @@ async def async_setup_entry(
         entities.append(entity)
         active_unique_ids.add(entity.unique_id)
 
-    _remove_stale_geo_entities(hass, entry, active_unique_ids)
+    remove_stale_registry_entities(
+        hass,
+        entry,
+        active_unique_ids,
+        unique_id_prefix=f"{DOMAIN}_geo_{entry.entry_id}_",
+    )
     async_add_entities(entities)
 
 
@@ -107,8 +105,13 @@ class QldFuelStationGeoEvent(CoordinatorEntity, GeolocationEvent):  # type: igno
         self._attr_icon = FUEL_ID_TO_ICON.get(fuel_id, "mdi:gas-station")
         self._sync_map_pin_placeholders()
 
-    def _sync_map_pin_placeholders(self) -> None:
+    def _site_data(self) -> dict[str, Any]:
+        """Return processed site data for this geo event."""
         site = self.coordinator.data.get("sites", {}).get(self.site_id, {})
+        return site if isinstance(site, dict) else {}
+
+    def _sync_map_pin_placeholders(self) -> None:
+        site = self._site_data()
         site_name = site.get("name") or "Unknown"
         price = site_price_for_fuel(site, self.fuel_id)
         price_text = "?"
@@ -134,8 +137,7 @@ class QldFuelStationGeoEvent(CoordinatorEntity, GeolocationEvent):  # type: igno
     @property
     def latitude(self) -> float | None:
         """Return latitude (overridden so coordinator updates are not cached stale)."""
-        site = self.coordinator.data.get("sites", {}).get(self.site_id, {})
-        lat = site.get("latitude")
+        lat = self._site_data().get("latitude")
         try:
             return float(lat) if lat is not None else None
         except (TypeError, ValueError):
@@ -144,8 +146,7 @@ class QldFuelStationGeoEvent(CoordinatorEntity, GeolocationEvent):  # type: igno
     @property
     def longitude(self) -> float | None:
         """Return longitude (overridden so coordinator updates are not cached stale)."""
-        site = self.coordinator.data.get("sites", {}).get(self.site_id, {})
-        lon = site.get("longitude")
+        lon = self._site_data().get("longitude")
         try:
             return float(lon) if lon is not None else None
         except (TypeError, ValueError):
@@ -154,8 +155,7 @@ class QldFuelStationGeoEvent(CoordinatorEntity, GeolocationEvent):  # type: igno
     @property
     def distance(self) -> float | None:
         """Return distance in km (overridden so coordinator updates are not cached stale)."""
-        site = self.coordinator.data.get("sites", {}).get(self.site_id, {})
-        d = site.get("distance")
+        d = self._site_data().get("distance")
         try:
             return float(d) if d is not None else None
         except (TypeError, ValueError):
@@ -167,7 +167,7 @@ class QldFuelStationGeoEvent(CoordinatorEntity, GeolocationEvent):  # type: igno
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        site = self.coordinator.data.get("sites", {}).get(self.site_id, {})
+        site = self._site_data()
         price = site_price_for_fuel(site, self.fuel_id)
 
         cheapest = get_fuel_data(

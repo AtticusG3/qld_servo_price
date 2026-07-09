@@ -59,6 +59,42 @@ def _location_entity_selector(
     )
 
 
+def _location_options_schema(
+    hass: Any,
+    *,
+    data: dict[str, Any] | None = None,
+    options: dict[str, Any] | None = None,
+) -> dict[Any, Any]:
+    """Shared zone, radius, fuel, and geo fields for user/reconfigure/options flows."""
+    data = data or {}
+    options = options or {}
+
+    current_location_entity = options.get(LOCATION_ENTITY, data.get(LOCATION_ENTITY))
+    location_entity_key: vol.Optional | vol.Required = vol.Optional(LOCATION_ENTITY)
+    if current_location_entity:
+        location_entity_key = vol.Optional(LOCATION_ENTITY, default=current_location_entity)
+
+    return {
+        location_entity_key: _location_entity_selector(hass, current_location_entity),
+        vol.Required(ZONE, default=options.get(ZONE, data.get(ZONE, "zone.home"))): selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="zone")
+        ),
+        vol.Required(RADIUS, default=options.get(RADIUS, data.get(RADIUS, 5))): selector.NumberSelector(
+            selector.NumberSelectorConfig(min=1, max=100, step=1, unit_of_measurement="km")
+        ),
+        vol.Required(
+            FUEL_TYPES,
+            default=options.get(FUEL_TYPES, data.get(FUEL_TYPES, ["12", "5", "3"])),
+        ): selector.SelectSelector(
+            selector.SelectSelectorConfig(options=FUEL_TYPES_OPTIONS, multiple=True)
+        ),
+        vol.Optional(
+            ENABLE_GEO_ENTITIES,
+            default=options.get(ENABLE_GEO_ENTITIES, data.get(ENABLE_GEO_ENTITIES, False)),
+        ): selector.BooleanSelector(),
+    }
+
+
 class QldFuelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[misc,call-arg]
     VERSION = 1
 
@@ -113,21 +149,10 @@ class QldFuelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: igno
                     title = f"Fuel near {location_name}"
                     return self.async_create_entry(title=title, data=user_input)
 
-        fields = {}
+        fields: dict[Any, Any] = {}
         if not master_entry:
             fields[vol.Required(TOKEN)] = str
-
-        fields[vol.Optional(LOCATION_ENTITY)] = _location_entity_selector(self.hass)
-        fields[vol.Required(ZONE, default="zone.home")] = selector.EntitySelector(
-            selector.EntitySelectorConfig(domain="zone")
-        )
-        fields[vol.Required(RADIUS, default=5)] = selector.NumberSelector(
-            selector.NumberSelectorConfig(min=1, max=100, step=1, unit_of_measurement="km")
-        )
-        fields[vol.Required(FUEL_TYPES, default=["12", "5", "3"])] = selector.SelectSelector(
-            selector.SelectSelectorConfig(options=FUEL_TYPES_OPTIONS, multiple=True)
-        )
-        fields[vol.Optional(ENABLE_GEO_ENTITIES, default=False)] = selector.BooleanSelector()
+        fields.update(_location_options_schema(self.hass))
 
         return self.async_show_form(step_id="user", data_schema=vol.Schema(fields), errors=errors)
 
@@ -196,31 +221,10 @@ class QldFuelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: igno
         data = entry.data if entry else {}
         options = entry.options if entry else {}
 
-        fields = {}
+        fields: dict[Any, Any] = {}
         if is_master:
             fields[vol.Required(TOKEN, default=data.get(TOKEN, ""))] = str
-
-        current_location_entity = options.get(LOCATION_ENTITY, data.get(LOCATION_ENTITY))
-        location_entity_key = vol.Optional(LOCATION_ENTITY)
-        if current_location_entity:
-            location_entity_key = vol.Optional(LOCATION_ENTITY, default=current_location_entity)
-        fields[location_entity_key] = _location_entity_selector(self.hass, current_location_entity)
-        current_zone = options.get(ZONE, data.get(ZONE, "zone.home"))
-        fields[vol.Required(ZONE, default=current_zone)] = selector.EntitySelector(
-            selector.EntitySelectorConfig(domain="zone")
-        )
-        fields[vol.Required(RADIUS, default=options.get(RADIUS, data.get(RADIUS, 5)))] = selector.NumberSelector(
-            selector.NumberSelectorConfig(min=1, max=100, step=1, unit_of_measurement="km")
-        )
-        fields[vol.Required(FUEL_TYPES, default=options.get(FUEL_TYPES, data.get(FUEL_TYPES, ["12", "5", "3"])))] = selector.SelectSelector(
-            selector.SelectSelectorConfig(options=FUEL_TYPES_OPTIONS, multiple=True)
-        )
-        fields[
-            vol.Optional(
-                ENABLE_GEO_ENTITIES,
-                default=options.get(ENABLE_GEO_ENTITIES, data.get(ENABLE_GEO_ENTITIES, False)),
-            )
-        ] = selector.BooleanSelector()
+        fields.update(_location_options_schema(self.hass, data=data, options=options))
 
         return self.async_show_form(step_id="reconfigure", data_schema=vol.Schema(fields), errors=errors)
 
@@ -249,26 +253,5 @@ class QldFuelOptionsFlowHandler(config_entries.OptionsFlow):  # type: ignore[mis
         return self.async_show_form(
             step_id="init",
             errors=errors,
-            data_schema=vol.Schema({
-                (
-                    vol.Optional(LOCATION_ENTITY, default=options.get(LOCATION_ENTITY, data.get(LOCATION_ENTITY)))
-                    if options.get(LOCATION_ENTITY, data.get(LOCATION_ENTITY))
-                    else vol.Optional(LOCATION_ENTITY)
-                ): _location_entity_selector(
-                    self.hass, options.get(LOCATION_ENTITY, data.get(LOCATION_ENTITY))
-                ),
-                vol.Required(ZONE, default=options.get(ZONE, data.get(ZONE, "zone.home"))): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain="zone")
-                ),
-                vol.Required(RADIUS, default=options.get(RADIUS, data.get(RADIUS, 5))): selector.NumberSelector(
-                    selector.NumberSelectorConfig(min=1, max=100, step=1, unit_of_measurement="km")
-                ),
-                vol.Required(FUEL_TYPES, default=options.get(FUEL_TYPES, data.get(FUEL_TYPES, ["12", "5", "3"]))): selector.SelectSelector(
-                    selector.SelectSelectorConfig(options=FUEL_TYPES_OPTIONS, multiple=True)
-                ),
-                vol.Optional(
-                    ENABLE_GEO_ENTITIES,
-                    default=options.get(ENABLE_GEO_ENTITIES, data.get(ENABLE_GEO_ENTITIES, False)),
-                ): selector.BooleanSelector(),
-            })
+            data_schema=vol.Schema(_location_options_schema(self.hass, data=data, options=options)),
         )
