@@ -1,0 +1,593 @@
+{
+  "entities": {
+    "geo_location.fuel_near_work_e10_180_9_work_fuel": {
+      "attributes": {
+        "address": "8 Example St 4122",
+        "cheapest_price_in_zone": 180.9,
+        "friendly_name": "Fuel near Work E10 180.9 - Work Fuel",
+        "fuel_id": "12",
+        "fuel_label": "E10",
+        "icon": "mdi:gas-station",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "price": 180.9,
+        "price_delta_to_cheapest_in_zone": 0.0,
+        "source": "qld_servo_price",
+        "station_name": "Work Fuel",
+        "unit_of_measurement": "km"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Work",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "0.0"
+    },
+    "geo_location.fuel_near_work_unleaded_95_197_9_work_fuel": {
+      "attributes": {
+        "address": "8 Example St 4122",
+        "cheapest_price_in_zone": 197.9,
+        "friendly_name": "Fuel near Work Unleaded 95 197.9 - Work Fuel",
+        "fuel_id": "5",
+        "fuel_label": "Unleaded 95",
+        "icon": "mdi:gas-station",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "price": 197.9,
+        "price_delta_to_cheapest_in_zone": 0.0,
+        "source": "qld_servo_price",
+        "station_name": "Work Fuel",
+        "unit_of_measurement": "km"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Work",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "0.0"
+    },
+    "sensor.fuel_near_alex_alpha_fuel_e10": {
+      "attributes": {
+        "14_day_average": "185.9 \u00a2/L",
+        "14_day_low": "185.9 \u00a2/L",
+        "7_day_average": "185.9 \u00a2/L",
+        "7_day_low": "185.9 \u00a2/L",
+        "address": "None None",
+        "days_since_14_day_low": "0 days",
+        "days_since_7_day_low": "0 days",
+        "difference_to_qld_cheapest": 0,
+        "distance": "None km",
+        "friendly_name": "Fuel near Alex Alpha Fuel E10",
+        "fuel_id": "12",
+        "latitude": null,
+        "longitude": null,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Alex",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "unknown"
+    },
+    "sensor.fuel_near_alex_best_e10_nearby": {
+      "attributes": {
+        "Location": "-27.56, 153.1",
+        "address": "5 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Alex Best E10 nearby",
+        "latitude": -27.56,
+        "longitude": 153.1,
+        "reason": "ok",
+        "search_radius_km": 2.0,
+        "source_tracker": "person.alex",
+        "state_class": "measurement",
+        "station_entity_id": null,
+        "station_name": "Echo Express",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Alex",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "177.9"
+    },
+    "sensor.fuel_near_alex_bravo_servo_e10": {
+      "attributes": {
+        "14_day_average": "179.9 \u00a2/L",
+        "14_day_low": "179.9 \u00a2/L",
+        "7_day_average": "179.9 \u00a2/L",
+        "7_day_low": "179.9 \u00a2/L",
+        "address": "None None",
+        "days_since_14_day_low": "0 days",
+        "days_since_7_day_low": "0 days",
+        "difference_to_qld_cheapest": 0,
+        "distance": "None km",
+        "friendly_name": "Fuel near Alex Bravo Servo E10",
+        "fuel_id": "12",
+        "latitude": null,
+        "longitude": null,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Alex",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "unknown"
+    },
+    "sensor.fuel_near_alex_e10_home": {
+      "attributes": {
+        "Location": "-27.56, 153.1",
+        "address": "5 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Alex E10 (Home)",
+        "latitude": -27.56,
+        "longitude": 153.1,
+        "state_class": "measurement",
+        "station_name": "Echo Express",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Alex",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "177.9"
+    },
+    "sensor.fuel_near_alex_last_api_response": {
+      "attributes": {
+        "device_class": "timestamp",
+        "friendly_name": "Fuel near Alex Last API response",
+        "last_update_success": true
+      },
+      "category": "diagnostic",
+      "device": [
+        "Fuel near Alex",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "2026-12-01T00:00:00+00:00"
+    },
+    "sensor.fuel_near_home_alpha_fuel_diesel": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "difference_to_qld_cheapest": 10.0,
+        "distance": "0.0 km",
+        "friendly_name": "Fuel near Home Alpha Fuel Diesel",
+        "fuel_id": "3",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "189.9"
+    },
+    "sensor.fuel_near_home_alpha_fuel_e10": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "difference_to_qld_cheapest": 35.9,
+        "distance": "0.0 km",
+        "friendly_name": "Fuel near Home Alpha Fuel E10",
+        "fuel_id": "12",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "185.9"
+    },
+    "sensor.fuel_near_home_best_diesel_nearby": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Home Best Diesel nearby",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "reason": "ok",
+        "search_radius_km": 5.0,
+        "source_tracker": null,
+        "state_class": "measurement",
+        "station_entity_id": "sensor.fuel_near_home_alpha_fuel_diesel",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "189.9"
+    },
+    "sensor.fuel_near_home_best_e10_nearby": {
+      "attributes": {
+        "Location": "-27.48, 153.03",
+        "address": "2 Example St 4000",
+        "distance_km": 1.5,
+        "friendly_name": "Fuel near Home Best E10 nearby",
+        "latitude": -27.48,
+        "longitude": 153.03,
+        "reason": "ok",
+        "search_radius_km": 5.0,
+        "source_tracker": null,
+        "state_class": "measurement",
+        "station_entity_id": "sensor.fuel_near_home_bravo_servo_e10",
+        "station_name": "Bravo Servo",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "179.9"
+    },
+    "sensor.fuel_near_home_bravo_servo_diesel": {
+      "attributes": {
+        "Location": "-27.48, 153.03",
+        "address": "2 Example St 4000",
+        "difference_to_qld_cheapest": 15.0,
+        "distance": "1.5 km",
+        "friendly_name": "Fuel near Home Bravo Servo Diesel",
+        "fuel_id": "3",
+        "latitude": -27.48,
+        "longitude": 153.03,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "194.9"
+    },
+    "sensor.fuel_near_home_bravo_servo_e10": {
+      "attributes": {
+        "Location": "-27.48, 153.03",
+        "address": "2 Example St 4000",
+        "difference_to_qld_cheapest": 29.9,
+        "distance": "1.5 km",
+        "friendly_name": "Fuel near Home Bravo Servo E10",
+        "fuel_id": "12",
+        "latitude": -27.48,
+        "longitude": 153.03,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "179.9"
+    },
+    "sensor.fuel_near_home_charlie_gas_e10": {
+      "attributes": {
+        "Location": "-27.5, 153.0",
+        "address": "3 Example St 4000",
+        "difference_to_qld_cheapest": 32.9,
+        "distance": "3.9 km",
+        "friendly_name": "Fuel near Home Charlie Gas E10",
+        "fuel_id": "12",
+        "latitude": -27.5,
+        "longitude": 153.0,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "182.9"
+    },
+    "sensor.fuel_near_home_diesel_home": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Home Diesel (Home)",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "189.9"
+    },
+    "sensor.fuel_near_home_e10_home": {
+      "attributes": {
+        "Location": "-27.48, 153.03",
+        "address": "2 Example St 4000",
+        "distance_km": 1.5,
+        "friendly_name": "Fuel near Home E10 (Home)",
+        "latitude": -27.48,
+        "longitude": 153.03,
+        "state_class": "measurement",
+        "station_name": "Bravo Servo",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "179.9"
+    },
+    "sensor.fuel_near_home_last_api_response": {
+      "attributes": {
+        "device_class": "timestamp",
+        "friendly_name": "Fuel near Home Last API response",
+        "last_update_success": true
+      },
+      "category": "diagnostic",
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "2026-12-01T00:00:00+00:00"
+    },
+    "sensor.fuel_near_work_best_e10_nearby": {
+      "attributes": {
+        "Location": "-27.6, 153.12",
+        "address": "8 Example St 4122",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Work Best E10 nearby",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "reason": "ok",
+        "search_radius_km": 3.0,
+        "source_tracker": null,
+        "state_class": "measurement",
+        "station_entity_id": "sensor.fuel_near_work_work_fuel_e10",
+        "station_name": "Work Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Work",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "180.9"
+    },
+    "sensor.fuel_near_work_best_unleaded_95_nearby": {
+      "attributes": {
+        "Location": "-27.6, 153.12",
+        "address": "8 Example St 4122",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Work Best Unleaded 95 nearby",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "reason": "ok",
+        "search_radius_km": 3.0,
+        "source_tracker": null,
+        "state_class": "measurement",
+        "station_entity_id": "sensor.fuel_near_work_work_fuel_unleaded_95",
+        "station_name": "Work Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Work",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "197.9"
+    },
+    "sensor.fuel_near_work_e10_work": {
+      "attributes": {
+        "Location": "-27.6, 153.12",
+        "address": "8 Example St 4122",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Work E10 (Work)",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "state_class": "measurement",
+        "station_name": "Work Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Work",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "180.9"
+    },
+    "sensor.fuel_near_work_last_api_response": {
+      "attributes": {
+        "device_class": "timestamp",
+        "friendly_name": "Fuel near Work Last API response",
+        "last_update_success": true
+      },
+      "category": "diagnostic",
+      "device": [
+        "Fuel near Work",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "2026-12-01T00:00:00+00:00"
+    },
+    "sensor.fuel_near_work_unleaded_95_work": {
+      "attributes": {
+        "Location": "-27.6, 153.12",
+        "address": "8 Example St 4122",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Work Unleaded 95 (Work)",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "state_class": "measurement",
+        "station_name": "Work Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Work",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "197.9"
+    },
+    "sensor.fuel_near_work_work_fuel_e10": {
+      "attributes": {
+        "Location": "-27.6, 153.12",
+        "address": "8 Example St 4122",
+        "difference_to_qld_cheapest": 30.9,
+        "distance": "0.0 km",
+        "friendly_name": "Fuel near Work Work Fuel E10",
+        "fuel_id": "12",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Work",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "180.9"
+    },
+    "sensor.fuel_near_work_work_fuel_unleaded_95": {
+      "attributes": {
+        "Location": "-27.6, 153.12",
+        "address": "8 Example St 4122",
+        "difference_to_qld_cheapest": 0.0,
+        "distance": "0.0 km",
+        "friendly_name": "Fuel near Work Work Fuel Unleaded 95",
+        "fuel_id": "5",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Work",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "197.9"
+    },
+    "sensor.qld_statewide_prices_best_diesel_in_qld": {
+      "attributes": {
+        "Location": "-16.9, 145.7",
+        "address": "6 Example St 4870",
+        "distance_km": "N/A",
+        "friendly_name": "QLD statewide prices Best Diesel in QLD",
+        "latitude": -16.9,
+        "longitude": 145.7,
+        "state_class": "measurement",
+        "station_name": "Far North Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "179.9"
+    },
+    "sensor.qld_statewide_prices_best_diesel_in_tracked_areas": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "QLD statewide prices Best Diesel in tracked areas",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "189.9"
+    },
+    "sensor.qld_statewide_prices_best_e10_in_qld": {
+      "attributes": {
+        "address": "7 Example St 4000",
+        "distance_km": "N/A",
+        "friendly_name": "QLD statewide prices Best E10 in QLD",
+        "latitude": null,
+        "longitude": null,
+        "state_class": "measurement",
+        "station_name": "No Coords Servo",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "150.0"
+    },
+    "sensor.qld_statewide_prices_best_e10_in_tracked_areas": {
+      "attributes": {
+        "Location": "-27.48, 153.03",
+        "address": "2 Example St 4000",
+        "distance_km": 1.5,
+        "friendly_name": "QLD statewide prices Best E10 in tracked areas",
+        "latitude": -27.48,
+        "longitude": 153.03,
+        "state_class": "measurement",
+        "station_name": "Bravo Servo",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "179.9"
+    }
+  },
+  "extra_api_calls": 0
+}
