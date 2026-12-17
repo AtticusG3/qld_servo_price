@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## [3.0.0] - Unreleased
+## [3.0.0] - 2026-12-17
 
 Upgrade note: needs Home Assistant 2026.9 or newer. Existing setups are merged automatically on first start; every entity keeps its ID and history. Take a backup first: there is no way back to 2.x without one.
 
