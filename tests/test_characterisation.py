@@ -70,7 +70,7 @@ async def test_tracked_person_moves(
     calls = api.call_count
     hass.states.async_set("person.alex", "away", {"latitude": -27.56, "longitude": 153.10, "friendly_name": "Alex"})
     await hass.async_block_till_done()
-    check("person_moves", {"extra_api_calls": api.call_count - calls, "entities": snapshot(hass)})
+    check("person_moves", {"extra_api_calls": api.call_count - calls, "entities": snapshot(hass, history=False)})
 
 
 async def test_refresh_service_and_cache(

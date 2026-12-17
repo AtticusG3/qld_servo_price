@@ -1,0 +1,419 @@
+{
+  "captured_from": "qld_servo_price 2.1.1 on HA 2026.10.4",
+  "devices": [
+    {
+      "config_entry_id": "entry_home",
+      "identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "manufacturer": "Queensland fuel price API",
+      "model": "Local Zone Monitor",
+      "name": "Fuel near Home"
+    },
+    {
+      "config_entry_id": "entry_work",
+      "identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_work"
+        ]
+      ],
+      "manufacturer": "Queensland fuel price API",
+      "model": "Local Zone Monitor",
+      "name": "Fuel near Work"
+    },
+    {
+      "config_entry_id": "entry_alex",
+      "identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_alex"
+        ]
+      ],
+      "manufacturer": "Queensland fuel price API",
+      "model": "Local Zone Monitor",
+      "name": "Fuel near Alex"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "identifiers": [
+        [
+          "qld_servo_price",
+          "qld_statewide_global"
+        ]
+      ],
+      "manufacturer": "Queensland fuel price API",
+      "model": "Statewide monitor",
+      "name": "QLD statewide prices"
+    }
+  ],
+  "entities": [
+    {
+      "config_entry_id": "entry_work",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_work"
+        ]
+      ],
+      "entity_id": "geo_location.fuel_near_work_e10_180_9_work_fuel",
+      "has_entity_name": true,
+      "original_name": "E10 180.9 - Work Fuel",
+      "unique_id": "qld_servo_price_geo_entry_work_12_8"
+    },
+    {
+      "config_entry_id": "entry_work",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_work"
+        ]
+      ],
+      "entity_id": "geo_location.fuel_near_work_unleaded_95_197_9_work_fuel",
+      "has_entity_name": true,
+      "original_name": "Unleaded 95 197.9 - Work Fuel",
+      "unique_id": "qld_servo_price_geo_entry_work_5_8"
+    },
+    {
+      "config_entry_id": "entry_alex",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_alex"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_alex_alpha_fuel_e10",
+      "has_entity_name": true,
+      "original_name": "Alpha Fuel E10",
+      "unique_id": "qld_servo_price_entry_alex_12_1"
+    },
+    {
+      "config_entry_id": "entry_alex",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_alex"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_alex_best_e10_nearby",
+      "has_entity_name": true,
+      "original_name": "Best E10 nearby",
+      "unique_id": "qld_servo_price_nearby_entry_alex_12"
+    },
+    {
+      "config_entry_id": "entry_alex",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_alex"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_alex_bravo_servo_e10",
+      "has_entity_name": true,
+      "original_name": "Bravo Servo E10",
+      "unique_id": "qld_servo_price_entry_alex_12_2"
+    },
+    {
+      "config_entry_id": "entry_alex",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_alex"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_alex_e10_home",
+      "has_entity_name": true,
+      "original_name": "E10 (Home)",
+      "unique_id": "qld_servo_price_local_entry_alex_12"
+    },
+    {
+      "config_entry_id": "entry_alex",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_alex"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_alex_last_api_response",
+      "has_entity_name": true,
+      "original_name": "Last API response",
+      "unique_id": "qld_servo_price_entry_alex_last_api_response"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_home_alpha_fuel_diesel",
+      "has_entity_name": true,
+      "original_name": "Alpha Fuel Diesel",
+      "unique_id": "qld_servo_price_entry_home_3_1"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_home_alpha_fuel_e10",
+      "has_entity_name": true,
+      "original_name": "Alpha Fuel E10",
+      "unique_id": "qld_servo_price_entry_home_12_1"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_home_best_diesel_nearby",
+      "has_entity_name": true,
+      "original_name": "Best Diesel nearby",
+      "unique_id": "qld_servo_price_nearby_entry_home_3"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_home_best_e10_nearby",
+      "has_entity_name": true,
+      "original_name": "Best E10 nearby",
+      "unique_id": "qld_servo_price_nearby_entry_home_12"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_home_bravo_servo_diesel",
+      "has_entity_name": true,
+      "original_name": "Bravo Servo Diesel",
+      "unique_id": "qld_servo_price_entry_home_3_2"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_home_bravo_servo_e10",
+      "has_entity_name": true,
+      "original_name": "Bravo Servo E10",
+      "unique_id": "qld_servo_price_entry_home_12_2"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_home_charlie_gas_e10",
+      "has_entity_name": true,
+      "original_name": "Charlie Gas E10",
+      "unique_id": "qld_servo_price_entry_home_12_3"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_home_diesel_home",
+      "has_entity_name": true,
+      "original_name": "Diesel (Home)",
+      "unique_id": "qld_servo_price_local_entry_home_3"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_home_e10_home",
+      "has_entity_name": true,
+      "original_name": "E10 (Home)",
+      "unique_id": "qld_servo_price_local_entry_home_12"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_home"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_home_last_api_response",
+      "has_entity_name": true,
+      "original_name": "Last API response",
+      "unique_id": "qld_servo_price_entry_home_last_api_response"
+    },
+    {
+      "config_entry_id": "entry_work",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_work"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_work_best_e10_nearby",
+      "has_entity_name": true,
+      "original_name": "Best E10 nearby",
+      "unique_id": "qld_servo_price_nearby_entry_work_12"
+    },
+    {
+      "config_entry_id": "entry_work",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_work"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_work_best_unleaded_95_nearby",
+      "has_entity_name": true,
+      "original_name": "Best Unleaded 95 nearby",
+      "unique_id": "qld_servo_price_nearby_entry_work_5"
+    },
+    {
+      "config_entry_id": "entry_work",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_work"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_work_e10_work",
+      "has_entity_name": true,
+      "original_name": "E10 (Work)",
+      "unique_id": "qld_servo_price_local_entry_work_12"
+    },
+    {
+      "config_entry_id": "entry_work",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_work"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_work_last_api_response",
+      "has_entity_name": true,
+      "original_name": "Last API response",
+      "unique_id": "qld_servo_price_entry_work_last_api_response"
+    },
+    {
+      "config_entry_id": "entry_work",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_work"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_work_unleaded_95_work",
+      "has_entity_name": true,
+      "original_name": "Unleaded 95 (Work)",
+      "unique_id": "qld_servo_price_local_entry_work_5"
+    },
+    {
+      "config_entry_id": "entry_work",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_work"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_work_work_fuel_e10",
+      "has_entity_name": true,
+      "original_name": "Work Fuel E10",
+      "unique_id": "qld_servo_price_entry_work_12_8"
+    },
+    {
+      "config_entry_id": "entry_work",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "zone_entry_work"
+        ]
+      ],
+      "entity_id": "sensor.fuel_near_work_work_fuel_unleaded_95",
+      "has_entity_name": true,
+      "original_name": "Work Fuel Unleaded 95",
+      "unique_id": "qld_servo_price_entry_work_5_8"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "qld_statewide_global"
+        ]
+      ],
+      "entity_id": "sensor.qld_statewide_prices_best_diesel_in_qld",
+      "has_entity_name": true,
+      "original_name": "Best Diesel in QLD",
+      "unique_id": "qld_servo_price_global_3"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "qld_statewide_global"
+        ]
+      ],
+      "entity_id": "sensor.qld_statewide_prices_best_diesel_in_tracked_areas",
+      "has_entity_name": true,
+      "original_name": "Best Diesel in tracked areas",
+      "unique_id": "qld_servo_price_tracked_3"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "qld_statewide_global"
+        ]
+      ],
+      "entity_id": "sensor.qld_statewide_prices_best_e10_in_qld",
+      "has_entity_name": true,
+      "original_name": "Best E10 in QLD",
+      "unique_id": "qld_servo_price_global_12"
+    },
+    {
+      "config_entry_id": "entry_home",
+      "device_identifiers": [
+        [
+          "qld_servo_price",
+          "qld_statewide_global"
+        ]
+      ],
+      "entity_id": "sensor.qld_statewide_prices_best_e10_in_tracked_areas",
+      "has_entity_name": true,
+      "original_name": "Best E10 in tracked areas",
+      "unique_id": "qld_servo_price_tracked_12"
+    }
+  ]
+}

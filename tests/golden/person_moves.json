@@ -50,13 +50,7 @@
     },
     "sensor.fuel_near_alex_alpha_fuel_e10": {
       "attributes": {
-        "14_day_average": "185.9 \u00a2/L",
-        "14_day_low": "185.9 \u00a2/L",
-        "7_day_average": "185.9 \u00a2/L",
-        "7_day_low": "185.9 \u00a2/L",
         "address": "None None",
-        "days_since_14_day_low": "0 days",
-        "days_since_7_day_low": "0 days",
         "difference_to_qld_cheapest": 0,
         "distance": "None km",
         "friendly_name": "Fuel near Alex Alpha Fuel E10",
@@ -100,13 +94,7 @@
     },
     "sensor.fuel_near_alex_bravo_servo_e10": {
       "attributes": {
-        "14_day_average": "179.9 \u00a2/L",
-        "14_day_low": "179.9 \u00a2/L",
-        "7_day_average": "179.9 \u00a2/L",
-        "7_day_low": "179.9 \u00a2/L",
         "address": "None None",
-        "days_since_14_day_low": "0 days",
-        "days_since_7_day_low": "0 days",
         "difference_to_qld_cheapest": 0,
         "distance": "None km",
         "friendly_name": "Fuel near Alex Bravo Servo E10",

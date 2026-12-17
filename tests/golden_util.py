@@ -27,11 +27,13 @@ def _default_off(hass: HomeAssistant, entry: er.RegistryEntry) -> bool:
     return False
 
 
-def snapshot(hass: HomeAssistant) -> dict[str, Any]:
+def snapshot(hass: HomeAssistant, *, history: bool = True) -> dict[str, Any]:
     """Every entity this integration owns: registry flags, device, state, attributes.
 
     Unique IDs and config entry IDs are internal and left out on purpose; entity IDs,
     names, devices, states and attributes are what dashboards and automations use.
+    history=False drops the 7/14-day attributes, which depend on when the recorder
+    commits relative to the update and are pinned by their own test.
     """
     ent_reg = er.async_get(hass)
     dev_reg = dr.async_get(hass)
@@ -46,7 +48,13 @@ def snapshot(hass: HomeAssistant) -> dict[str, Any]:
             "category": entry.entity_category.value if entry.entity_category else None,
             "device": (device.name, device.model) if device else None,
             "state": state.state if state else None,
-            "attributes": dict(sorted(state.attributes.items())) if state else None,
+            "attributes": {
+                k: v
+                for k, v in sorted(state.attributes.items())
+                if history or "_day_" not in k
+            }
+            if state
+            else None,
         }
     return out
 
