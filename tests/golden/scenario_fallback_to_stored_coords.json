@@ -1,0 +1,191 @@
+{
+  "api_calls": 2,
+  "entities": {
+    "sensor.fuel_near_nowhere_alpha_fuel_e10": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "difference_to_qld_cheapest": 35.9,
+        "distance": "0.0 km",
+        "friendly_name": "Fuel near Nowhere Alpha Fuel E10",
+        "fuel_id": "12",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Nowhere",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "185.9"
+    },
+    "sensor.fuel_near_nowhere_best_e10_nearby": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Nowhere Best E10 nearby",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "reason": "ok",
+        "search_radius_km": 1.0,
+        "source_tracker": "device_tracker.no_gps",
+        "state_class": "measurement",
+        "station_entity_id": "sensor.fuel_near_nowhere_alpha_fuel_e10",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Nowhere",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "185.9"
+    },
+    "sensor.fuel_near_nowhere_best_lpg_nearby": {
+      "attributes": {
+        "friendly_name": "Fuel near Nowhere Best LPG nearby",
+        "fuel_id": "4",
+        "reason": "no_stations_in_range",
+        "search_radius_km": 1.0,
+        "source_tracker": "device_tracker.no_gps",
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Nowhere",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "unknown"
+    },
+    "sensor.fuel_near_nowhere_e10_home": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Nowhere E10 (Home)",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Nowhere",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "185.9"
+    },
+    "sensor.fuel_near_nowhere_last_api_response": {
+      "attributes": {
+        "device_class": "timestamp",
+        "friendly_name": "Fuel near Nowhere Last API response",
+        "last_update_success": true
+      },
+      "category": "diagnostic",
+      "device": [
+        "Fuel near Nowhere",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "2026-12-01T00:00:00+00:00"
+    },
+    "sensor.fuel_near_nowhere_lpg_home": {
+      "attributes": {
+        "friendly_name": "Fuel near Nowhere LPG (Home)",
+        "state_class": "measurement",
+        "status": "No data for fuel_id 4 in local",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Nowhere",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "unknown"
+    },
+    "sensor.qld_statewide_prices_best_e10_in_qld": {
+      "attributes": {
+        "address": "7 Example St 4000",
+        "distance_km": "N/A",
+        "friendly_name": "QLD statewide prices Best E10 in QLD",
+        "latitude": null,
+        "longitude": null,
+        "state_class": "measurement",
+        "station_name": "No Coords Servo",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "150.0"
+    },
+    "sensor.qld_statewide_prices_best_e10_in_tracked_areas": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "QLD statewide prices Best E10 in tracked areas",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "185.9"
+    },
+    "sensor.qld_statewide_prices_best_lpg_in_qld": {
+      "attributes": {
+        "Location": "-27.5, 153.0",
+        "address": "3 Example St 4000",
+        "distance_km": "N/A",
+        "friendly_name": "QLD statewide prices Best LPG in QLD",
+        "latitude": -27.5,
+        "longitude": 153.0,
+        "state_class": "measurement",
+        "station_name": "Charlie Gas",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "109.9"
+    },
+    "sensor.qld_statewide_prices_best_lpg_in_tracked_areas": {
+      "attributes": {
+        "friendly_name": "QLD statewide prices Best LPG in tracked areas",
+        "state_class": "measurement",
+        "status": "No data for fuel_id 4 in all_tracked",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "unknown"
+    }
+  }
+}

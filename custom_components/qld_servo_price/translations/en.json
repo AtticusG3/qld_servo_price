@@ -1,108 +1,104 @@
 {
-    "services": {
-        "refresh_prices": {
-            "name": "Refresh prices",
-            "description": "Manually triggers an update of fuel prices from the API."
-        }
-    },
-    "exceptions": {
-        "refresh_prices_failed": {
-            "message": "Refresh failed for one or more entries: {entry_ids}."
-        },
-        "coordinator_auth_failed": {
-            "message": "Authentication failed for {entry_title} when updating fuel data."
-        },
-        "coordinator_connectivity_failed": {
-            "message": "Could not reach the Queensland fuel price API for {entry_title}."
-        },
-        "coordinator_update_failed": {
-            "message": "Update failed for {entry_title}: {error_detail}"
-        },
-        "coordinator_missing_token": {
-            "message": "Subscriber token is missing for {entry_title}."
-        }
-    },
     "config": {
         "step": {
             "user": {
-                "title": "QLD Service Station Prices setup",
-                "description": "Configure the stations and fuels to track. All instances are based on a Home Assistant Zone.",
+                "title": "QLD Service Station Prices",
+                "description": "Enter your Fuel Prices QLD data consumer token. Add locations afterwards with **Add location**.",
                 "data": {
-                    "location_entity": "Tracked Location Source",
-                    "zone": "Home Assistant Zone",
-                    "subscriber_token": "Data Consumer Token",
-                    "radius": "Fuel Station Radius (km)",
-                    "fuel_types": "Fuel Types to Track",
-                    "enable_geo_entities": "Map geolocation entities"
-                },
-                "data_description": {
-                    "enable_geo_entities": "Creates one geo_location entity per in-range station and tracked fuel type (in addition to existing price sensors). The entity registry can grow quickly; stations are added or removed when the zone radius or fuel list changes. On the Map card, add geolocation source \"qld_servo_price\" once instead of listing each entity under Entities."
-                }
-            },
-            "reconfigure": {
-                "title": "Reconfigure QLD Service Station Prices",
-                "description": "Update the zone, radius, or fuel types for this instance.",
-                "data": {
-                    "location_entity": "Tracked Location Source",
-                    "zone": "Home Assistant Zone",
-                    "subscriber_token": "Data Consumer Token",
-                    "radius": "Fuel Station Radius (km)",
-                    "fuel_types": "Fuel Types to Track",
-                    "enable_geo_entities": "Map geolocation entities"
-                },
-                "data_description": {
-                    "enable_geo_entities": "Creates one geo_location entity per in-range station and tracked fuel type (in addition to existing price sensors). The entity registry can grow quickly; stations are added or removed when the zone radius or fuel list changes. On the Map card, add geolocation source \"qld_servo_price\" once instead of listing each entity under Entities."
+                    "subscriber_token": "Data consumer token"
                 }
             },
             "reauth_confirm": {
                 "title": "Reconnect QLD Service Station Prices",
-                "description": "Your data consumer token needs to be re-authenticated.",
+                "description": "The API no longer accepts the saved token. Enter a new one; every location uses it.",
                 "data": {
-                    "subscriber_token": "Data Consumer Token"
+                    "subscriber_token": "Data consumer token"
+                }
+            },
+            "reconfigure": {
+                "title": "Change the token",
+                "description": "Every location uses this token.",
+                "data": {
+                    "subscriber_token": "Data consumer token"
                 }
             }
+        },
+        "error": {
+            "invalid_auth": "The API did not accept that token.",
+            "cannot_connect": "Could not reach the Queensland fuel price API."
         },
         "abort": {
-            "reauth_successful": "Re-authentication was successful."
-        },
-        "error": {
-            "zone_not_found": "The selected zone could not be found. Please choose a valid Home Assistant Zone.",
-            "location_entity_not_found": "The selected location entity could not be found.",
-            "location_entity_missing_coordinates": "The selected location entity does not provide latitude and longitude attributes.",
-            "invalid_auth": "Invalid data consumer token.",
-            "cannot_connect": "Failed to connect to the Queensland fuel price API."
+            "already_configured": "QLD Service Station Prices is already set up. Add more locations to it instead.",
+            "reauth_successful": "Re-authentication was successful.",
+            "reconfigure_successful": "Re-configuration was successful."
         }
     },
-    "options": {
-        "step": {
-            "init": {
-                "title": "QLD Service Station Prices options",
-                "data": {
-                    "location_entity": "Tracked Location Source",
-                    "zone": "Home Assistant Zone",
-                    "radius": "Fuel Station Radius (km)",
-                    "fuel_types": "Fuel Types to Track",
-                    "enable_geo_entities": "Map geolocation entities"
+    "config_subentries": {
+        "location": {
+            "entry_type": "Location",
+            "initiate_flow": {
+                "user": "Add location",
+                "reconfigure": "Change location"
+            },
+            "step": {
+                "user": {
+                    "title": "Add a location",
+                    "data": {
+                        "location_entity": "Tracked person or device",
+                        "zone": "Zone",
+                        "radius": "Radius (km)",
+                        "fuel_types": "Fuels to track",
+                        "enable_geo_entities": "Map pins"
+                    },
+                    "data_description": {
+                        "location_entity": "Optional. Prices follow this person or tracker; the zone is used when it has no position.",
+                        "zone": "Where to look when there is no tracker, and the name used for the location.",
+                        "enable_geo_entities": "Adds one map pin per station and fuel in range. On the Map card, add the geolocation source \"qld_servo_price\" once instead of listing each pin."
+                    }
                 },
-                "data_description": {
-                    "enable_geo_entities": "Creates one geo_location entity per in-range station and tracked fuel type (in addition to existing price sensors). The entity registry can grow quickly; stations are added or removed when the zone radius or fuel list changes. On the Map card, add geolocation source \"qld_servo_price\" once instead of listing each entity under Entities."
+                "reconfigure": {
+                    "title": "Change this location",
+                    "data": {
+                        "location_entity": "Tracked person or device",
+                        "zone": "Zone",
+                        "radius": "Radius (km)",
+                        "fuel_types": "Fuels to track",
+                        "enable_geo_entities": "Map pins"
+                    },
+                    "data_description": {
+                        "location_entity": "Optional. Prices follow this person or tracker; the zone is used when it has no position.",
+                        "zone": "Where to look when there is no tracker, and the name used for the location.",
+                        "enable_geo_entities": "Adds one map pin per station and fuel in range. On the Map card, add the geolocation source \"qld_servo_price\" once instead of listing each pin."
+                    }
                 }
+            },
+            "error": {
+                "zone_not_found": "That zone could not be found. Choose a zone that exists.",
+                "location_entity_not_found": "That person or tracker could not be found.",
+                "location_entity_missing_coordinates": "That person or tracker has no latitude and longitude yet."
+            },
+            "abort": {
+                "already_configured": "That zone or tracker already has a location.",
+                "entry_not_loaded": "The integration is not running. Fix it (for example, reconnect the token) and try again.",
+                "reconfigure_successful": "Re-configuration was successful."
             }
-        },
-        "error": {
-            "zone_not_found": "The selected zone could not be found. Please choose a valid Home Assistant Zone.",
-            "location_entity_not_found": "The selected location entity could not be found.",
-            "location_entity_missing_coordinates": "The selected location entity does not provide latitude and longitude attributes."
         }
     },
-    "issues": {
-        "auth_update_failed": {
-            "title": "Authentication failed for {entry_title}",
-            "description": "The configured data consumer token is no longer accepted by the Queensland fuel price API. Reauthenticate this integration entry."
+    "exceptions": {
+        "auth_failed": {
+            "message": "The Queensland fuel price API did not accept the token."
         },
-        "connectivity_update_failed": {
-            "title": "Connectivity issue for {entry_title}",
-            "description": "The integration could not reach the Queensland fuel price API. Check connectivity and retry."
+        "cannot_connect": {
+            "message": "Could not reach the Queensland fuel price API: {error}"
+        },
+        "refresh_prices_failed": {
+            "message": "Refresh failed for: {entry_ids}."
+        }
+    },
+    "services": {
+        "refresh_prices": {
+            "name": "Refresh prices",
+            "description": "Downloads the latest prices now. A refresh within 5 minutes of the last download reuses it."
         }
     },
     "entity": {

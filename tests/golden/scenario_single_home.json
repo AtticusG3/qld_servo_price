@@ -1,0 +1,417 @@
+{
+  "api_calls": 2,
+  "entities": {
+    "sensor.fuel_near_home_alpha_fuel_diesel": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "difference_to_qld_cheapest": 10.0,
+        "distance": "0.0 km",
+        "friendly_name": "Fuel near Home Alpha Fuel Diesel",
+        "fuel_id": "3",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "189.9"
+    },
+    "sensor.fuel_near_home_alpha_fuel_e10": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "difference_to_qld_cheapest": 35.9,
+        "distance": "0.0 km",
+        "friendly_name": "Fuel near Home Alpha Fuel E10",
+        "fuel_id": "12",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "185.9"
+    },
+    "sensor.fuel_near_home_alpha_fuel_unleaded_95": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "difference_to_qld_cheapest": 2.0,
+        "distance": "0.0 km",
+        "friendly_name": "Fuel near Home Alpha Fuel Unleaded 95",
+        "fuel_id": "5",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "199.9"
+    },
+    "sensor.fuel_near_home_best_diesel_nearby": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Home Best Diesel nearby",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "reason": "ok",
+        "search_radius_km": 5.0,
+        "source_tracker": null,
+        "state_class": "measurement",
+        "station_entity_id": "sensor.fuel_near_home_alpha_fuel_diesel",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "189.9"
+    },
+    "sensor.fuel_near_home_best_e10_nearby": {
+      "attributes": {
+        "Location": "-27.48, 153.03",
+        "address": "2 Example St 4000",
+        "distance_km": 1.5,
+        "friendly_name": "Fuel near Home Best E10 nearby",
+        "latitude": -27.48,
+        "longitude": 153.03,
+        "reason": "ok",
+        "search_radius_km": 5.0,
+        "source_tracker": null,
+        "state_class": "measurement",
+        "station_entity_id": "sensor.fuel_near_home_bravo_servo_e10",
+        "station_name": "Bravo Servo",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "179.9"
+    },
+    "sensor.fuel_near_home_best_unleaded_95_nearby": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Home Best Unleaded 95 nearby",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "reason": "ok",
+        "search_radius_km": 5.0,
+        "source_tracker": null,
+        "state_class": "measurement",
+        "station_entity_id": "sensor.fuel_near_home_alpha_fuel_unleaded_95",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "199.9"
+    },
+    "sensor.fuel_near_home_bravo_servo_diesel": {
+      "attributes": {
+        "Location": "-27.48, 153.03",
+        "address": "2 Example St 4000",
+        "difference_to_qld_cheapest": 15.0,
+        "distance": "1.5 km",
+        "friendly_name": "Fuel near Home Bravo Servo Diesel",
+        "fuel_id": "3",
+        "latitude": -27.48,
+        "longitude": 153.03,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "194.9"
+    },
+    "sensor.fuel_near_home_bravo_servo_e10": {
+      "attributes": {
+        "Location": "-27.48, 153.03",
+        "address": "2 Example St 4000",
+        "difference_to_qld_cheapest": 29.9,
+        "distance": "1.5 km",
+        "friendly_name": "Fuel near Home Bravo Servo E10",
+        "fuel_id": "12",
+        "latitude": -27.48,
+        "longitude": 153.03,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "179.9"
+    },
+    "sensor.fuel_near_home_charlie_gas_e10": {
+      "attributes": {
+        "Location": "-27.5, 153.0",
+        "address": "3 Example St 4000",
+        "difference_to_qld_cheapest": 32.9,
+        "distance": "3.9 km",
+        "friendly_name": "Fuel near Home Charlie Gas E10",
+        "fuel_id": "12",
+        "latitude": -27.5,
+        "longitude": 153.0,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "182.9"
+    },
+    "sensor.fuel_near_home_charlie_gas_unleaded_95": {
+      "attributes": {
+        "Location": "-27.5, 153.0",
+        "address": "3 Example St 4000",
+        "difference_to_qld_cheapest": 4.0,
+        "distance": "3.9 km",
+        "friendly_name": "Fuel near Home Charlie Gas Unleaded 95",
+        "fuel_id": "5",
+        "latitude": -27.5,
+        "longitude": 153.0,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "201.9"
+    },
+    "sensor.fuel_near_home_diesel_home": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Home Diesel (Home)",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "189.9"
+    },
+    "sensor.fuel_near_home_e10_home": {
+      "attributes": {
+        "Location": "-27.48, 153.03",
+        "address": "2 Example St 4000",
+        "distance_km": 1.5,
+        "friendly_name": "Fuel near Home E10 (Home)",
+        "latitude": -27.48,
+        "longitude": 153.03,
+        "state_class": "measurement",
+        "station_name": "Bravo Servo",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "179.9"
+    },
+    "sensor.fuel_near_home_last_api_response": {
+      "attributes": {
+        "device_class": "timestamp",
+        "friendly_name": "Fuel near Home Last API response",
+        "last_update_success": true
+      },
+      "category": "diagnostic",
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "2026-12-01T00:00:00+00:00"
+    },
+    "sensor.fuel_near_home_unleaded_95_home": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "Fuel near Home Unleaded 95 (Home)",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "199.9"
+    },
+    "sensor.qld_statewide_prices_best_diesel_in_qld": {
+      "attributes": {
+        "Location": "-16.9, 145.7",
+        "address": "6 Example St 4870",
+        "distance_km": "N/A",
+        "friendly_name": "QLD statewide prices Best Diesel in QLD",
+        "latitude": -16.9,
+        "longitude": 145.7,
+        "state_class": "measurement",
+        "station_name": "Far North Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "179.9"
+    },
+    "sensor.qld_statewide_prices_best_diesel_in_tracked_areas": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "QLD statewide prices Best Diesel in tracked areas",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "189.9"
+    },
+    "sensor.qld_statewide_prices_best_e10_in_qld": {
+      "attributes": {
+        "address": "7 Example St 4000",
+        "distance_km": "N/A",
+        "friendly_name": "QLD statewide prices Best E10 in QLD",
+        "latitude": null,
+        "longitude": null,
+        "state_class": "measurement",
+        "station_name": "No Coords Servo",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "150.0"
+    },
+    "sensor.qld_statewide_prices_best_e10_in_tracked_areas": {
+      "attributes": {
+        "Location": "-27.48, 153.03",
+        "address": "2 Example St 4000",
+        "distance_km": 1.5,
+        "friendly_name": "QLD statewide prices Best E10 in tracked areas",
+        "latitude": -27.48,
+        "longitude": 153.03,
+        "state_class": "measurement",
+        "station_name": "Bravo Servo",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "179.9"
+    },
+    "sensor.qld_statewide_prices_best_unleaded_95_in_qld": {
+      "attributes": {
+        "Location": "-27.6, 153.12",
+        "address": "8 Example St 4122",
+        "distance_km": "N/A",
+        "friendly_name": "QLD statewide prices Best Unleaded 95 in QLD",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "state_class": "measurement",
+        "station_name": "Work Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "197.9"
+    },
+    "sensor.qld_statewide_prices_best_unleaded_95_in_tracked_areas": {
+      "attributes": {
+        "Location": "-27.47, 153.02",
+        "address": "1 Example St 4000",
+        "distance_km": 0.0,
+        "friendly_name": "QLD statewide prices Best Unleaded 95 in tracked areas",
+        "latitude": -27.47,
+        "longitude": 153.02,
+        "state_class": "measurement",
+        "station_name": "Alpha Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "199.9"
+    }
+  }
+}

@@ -1,122 +1,149 @@
-import asyncio
-import logging
-from collections.abc import Iterator
-from typing import Any
+"""QLD Service Station Prices: one API token, any number of locations."""
 
-from aiohttp import ClientError
-from homeassistant.config_entries import ConfigEntry
+from __future__ import annotations
+
+import logging
+from types import MappingProxyType
+
+from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
-try:
-    from homeassistant.helpers.update_coordinator import UpdateFailed
-except ImportError:  # pragma: no cover - test stubs may omit helpers module
-    UpdateFailed = HomeAssistantError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN, PLATFORMS
-from .coordinator import QldFuelDataUpdateCoordinator
+from .const import DOMAIN, PLATFORMS, SUBENTRY_LOCATION, TOKEN
+from .coordinator import QldFuelConfigEntry, QldFuelCoordinator
 
 _LOGGER = logging.getLogger(__name__)
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+# Keys version 1 kept per entry that no longer mean anything.
+_V1_DROPPED = {TOKEN, "is_master", "scan_interval"}
 
 
-def _iter_runtime_coordinators(
-    hass: HomeAssistant,
-) -> Iterator[QldFuelDataUpdateCoordinator]:
-    """Yield loaded coordinators from config entry runtime data."""
-    for config_entry in hass.config_entries.async_entries(DOMAIN):
-        coordinator = config_entry.runtime_data
-        if isinstance(coordinator, QldFuelDataUpdateCoordinator):
-            yield coordinator
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    await _async_migrate_v1_entries(hass)
 
+    async def refresh_prices(call: ServiceCall) -> None:
+        failed = []
+        for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+            coordinator: QldFuelCoordinator = entry.runtime_data
+            await coordinator.async_refresh()
+            if not coordinator.last_update_success:
+                failed.append(entry.title)
+        if failed:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="refresh_prices_failed",
+                translation_placeholders={"entry_ids": ", ".join(failed)},
+            )
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up QLD Service Station Prices from a config entry."""
-    hass.data.setdefault(DOMAIN, {})
-    coordinator = QldFuelDataUpdateCoordinator(hass, entry)
-
-    await coordinator.async_config_entry_first_refresh()
-    entry.runtime_data = coordinator
-    await coordinator.async_setup_location_listener()
-
-    if entry.data.get("is_master") or "master_entry_id" not in hass.data[DOMAIN]:
-        hass.data[DOMAIN]["master_entry_id"] = entry.entry_id
-
-    if not hass.services.has_service(DOMAIN, "refresh_prices"):
-        async def handle_manual_refresh(call: ServiceCall) -> None:
-            failed_entry_ids: list[str] = []
-            for coord in _iter_runtime_coordinators(hass):
-                try:
-                    await coord.async_request_refresh()
-                except asyncio.CancelledError:
-                    raise
-                except (HomeAssistantError, UpdateFailed, ClientError, TimeoutError, OSError):
-                    entry_id = getattr(coord.entry, "entry_id", "unknown")
-                    failed_entry_ids.append(entry_id)
-                    _LOGGER.warning(
-                        "Manual refresh failed for QLD Service Station Prices entry '%s'",
-                        entry_id,
-                    )
-
-            if failed_entry_ids:
-                joined = ", ".join(failed_entry_ids)
-                _LOGGER.warning(
-                    "Manual refresh completed with failures for QLD Service Station Prices entries: %s",
-                    joined,
-                )
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN,
-                    translation_key="refresh_prices_failed",
-                    translation_placeholders={"entry_ids": joined},
-                )
-
-        hass.services.async_register(DOMAIN, "refresh_prices", handle_manual_refresh)
-
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-
-    entry.async_on_unload(entry.add_update_listener(async_reload_entry))
-
+    hass.services.async_register(DOMAIN, "refresh_prices", refresh_prices)
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a config entry."""
-    unload_ok = bool(await hass.config_entries.async_unload_platforms(entry, PLATFORMS))
-
-    if unload_ok:
-        coord = entry.runtime_data
-        if isinstance(coord, QldFuelDataUpdateCoordinator):
-            await coord.async_shutdown()
-        entry.runtime_data = None
-
-        if hass.data[DOMAIN].get("master_entry_id") == entry.entry_id:
-            remaining = [
-                config_entry
-                for config_entry in hass.config_entries.async_entries(DOMAIN)
-                if config_entry.entry_id != entry.entry_id
-            ]
-            if remaining:
-                next_master_entry = remaining[0]
-                hass.data[DOMAIN]["master_entry_id"] = next_master_entry.entry_id
-                next_coord = next_master_entry.runtime_data
-                if isinstance(next_coord, QldFuelDataUpdateCoordinator):
-                    hass.config_entries.async_update_entry(
-                        next_coord.entry,
-                        data={**next_coord.entry.data, "is_master": True},
-                    )
-            else:
-                hass.data.pop(DOMAIN)
-                if hass.services.has_service(DOMAIN, "refresh_prices"):
-                    hass.services.async_remove(DOMAIN, "refresh_prices")
-
-    return unload_ok
+async def async_setup_entry(hass: HomeAssistant, entry: QldFuelConfigEntry) -> bool:
+    coordinator = QldFuelCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Adding, changing or removing a location changes which entities exist.
+    entry.async_on_unload(entry.add_update_listener(_async_reload))
+    return True
 
 
-async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Handle options update."""
-    await hass.config_entries.async_reload(entry.entry_id)
+async def _async_reload(hass: HomeAssistant, entry: QldFuelConfigEntry) -> None:
+    hass.config_entries.async_schedule_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: QldFuelConfigEntry) -> bool:
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 async def async_remove_config_entry_device(
-    hass: HomeAssistant, entry: ConfigEntry, device_entry: Any
+    hass: HomeAssistant, entry: QldFuelConfigEntry, device: dr.DeviceEntry
 ) -> bool:
-    """Allow cleanup of stale devices tied to this config entry."""
-    return True
+    """Let the user delete a device only once no location uses it."""
+    live = {f"zone_{subentry_id}" for subentry_id in entry.subentries}
+    live.add("qld_statewide_global")
+    return not any(
+        identifier in live for domain, identifier in device.identifiers if domain == DOMAIN
+    )
+
+
+async def _async_migrate_v1_entries(hass: HomeAssistant) -> None:
+    """Fold version 1 (one config entry per location) into one entry with subentries.
+
+    Each old entry becomes a location subentry whose subentry_id is the old entry_id.
+    Unique IDs and device identifiers were built from that ID, so every entity ID,
+    its history and the dashboards that use it carry over unchanged.
+    """
+    old = [e for e in hass.config_entries.async_entries(DOMAIN) if e.version == 1]
+    if not old:
+        return
+    # Keep the old master when it is enabled, else the first enabled entry.
+    old.sort(key=lambda e: (e.disabled_by is not None, not e.data.get("is_master", False)))
+    parent = old[0]
+    all_disabled = all(e.disabled_by is not None for e in old)
+    ent_reg = er.async_get(hass)
+    dev_reg = dr.async_get(hass)
+    issues = ir.async_get(hass)
+
+    for entry in old:
+        settings = {**entry.data, **entry.options}  # v1 read options first
+        location = ConfigSubentry(
+            data=MappingProxyType({k: v for k, v in settings.items() if k not in _V1_DROPPED}),
+            subentry_id=entry.entry_id,
+            subentry_type=SUBENTRY_LOCATION,
+            title=entry.title,
+            unique_id=entry.unique_id,
+        )
+        hass.config_entries.async_add_subentry(parent, location)
+        moving_from_disabled = entry.disabled_by is not None and not all_disabled
+
+        for device in dr.async_entries_for_config_entry(dev_reg, entry.entry_id):
+            statewide = (DOMAIN, "qld_statewide_global") in device.identifiers
+            disabled = device.disabled_by
+            if moving_from_disabled and disabled is dr.DeviceEntryDisabler.CONFIG_ENTRY:
+                disabled = dr.DeviceEntryDisabler.USER
+            dev_reg.async_update_device(
+                device.id,
+                new_config_entry_id=parent.entry_id,
+                new_config_subentry_id=None if statewide else location.subentry_id,
+                disabled_by=disabled,
+            )
+        for entity in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
+            statewide = entity.unique_id.startswith((f"{DOMAIN}_global_", f"{DOMAIN}_tracked_"))
+            disabled_by = entity.disabled_by
+            if moving_from_disabled and disabled_by is er.RegistryEntryDisabler.CONFIG_ENTRY:
+                # HA clears CONFIG_ENTRY on a move to an enabled entry. Disable through
+                # the device (as core migrations do) so re-enabling it restores them.
+                disabled_by = (
+                    er.RegistryEntryDisabler.DEVICE
+                    if entity.device_id
+                    else er.RegistryEntryDisabler.USER
+                )
+            ent_reg.async_update_entity(
+                entity.entity_id,
+                config_entry_id=parent.entry_id,
+                config_subentry_id=None if statewide else location.subentry_id,
+                disabled_by=disabled_by,
+            )
+        for kind in ("auth", "connectivity"):
+            issues.async_delete(DOMAIN, f"{entry.entry_id}_{kind}")
+        if entry is not parent:
+            await hass.config_entries.async_remove(entry.entry_id)
+
+    hass.config_entries.async_update_entry(
+        parent,
+        title="QLD Service Station Prices",
+        data={TOKEN: parent.data[TOKEN]},
+        options={},
+        unique_id=None,
+        version=2,
+        minor_version=1,
+    )
+    _LOGGER.info("Moved %s locations into one QLD Service Station Prices entry", len(old))

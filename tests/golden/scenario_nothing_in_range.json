@@ -1,0 +1,82 @@
+{
+  "api_calls": 2,
+  "entities": {
+    "sensor.fuel_near_home_best_e85_nearby": {
+      "attributes": {
+        "friendly_name": "Fuel near Home Best E85 nearby",
+        "fuel_id": "19",
+        "reason": "no_stations_in_range",
+        "search_radius_km": 1.0,
+        "source_tracker": null,
+        "state_class": "measurement",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": true,
+      "state": "unknown"
+    },
+    "sensor.fuel_near_home_e85_home": {
+      "attributes": {
+        "friendly_name": "Fuel near Home E85 (Home)",
+        "state_class": "measurement",
+        "status": "No data for fuel_id 19 in local",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": null,
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "unknown"
+    },
+    "sensor.fuel_near_home_last_api_response": {
+      "attributes": {
+        "device_class": "timestamp",
+        "friendly_name": "Fuel near Home Last API response",
+        "last_update_success": true
+      },
+      "category": "diagnostic",
+      "device": [
+        "Fuel near Home",
+        "Local Zone Monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "2026-12-01T00:00:00+00:00"
+    },
+    "sensor.qld_statewide_prices_best_e85_in_qld": {
+      "attributes": {
+        "friendly_name": "QLD statewide prices Best E85 in QLD",
+        "state_class": "measurement",
+        "status": "No data for fuel_id 19 in global",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "unknown"
+    },
+    "sensor.qld_statewide_prices_best_e85_in_tracked_areas": {
+      "attributes": {
+        "friendly_name": "QLD statewide prices Best E85 in tracked areas",
+        "state_class": "measurement",
+        "status": "No data for fuel_id 19 in all_tracked",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "unknown"
+    }
+  }
+}

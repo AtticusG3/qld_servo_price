@@ -1,5 +1,6 @@
-pytest
-pytest-cov
-pytest-homeassistant-custom-component
-greenlet<3.1
-mypy
+# Test harness pinned to the newest release on PyPI (bundles homeassistant 2026.10.4).
+# Bump together with the Python version in .github/workflows/ci.yml.
+pytest-homeassistant-custom-component==0.13.375
+pytest-cov==7.1.0
+mypy==2.4.1
+ruff==0.17.7
