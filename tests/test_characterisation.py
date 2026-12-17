@@ -42,8 +42,13 @@ async def _load(hass: HomeAssistant, scenario: str) -> list[MockConfigEntry]:
     entries = []
     for entry_id, unique_id, title, data in SCENARIOS[scenario]:
         entry = MockConfigEntry(
-            domain=DOMAIN, entry_id=entry_id, unique_id=unique_id, title=title,
-            data=data, version=1, minor_version=1,
+            domain=DOMAIN,
+            entry_id=entry_id,
+            unique_id=unique_id,
+            title=title,
+            data=data,
+            version=1,
+            minor_version=1,
         )
         entry.add_to_hass(hass)
         entries.append(entry)
@@ -68,9 +73,14 @@ async def test_tracked_person_moves(
     freezer.move_to("2026-12-01T00:00:00+00:00")
     await _load(hass, "three_locations_with_map")
     calls = api.call_count
-    hass.states.async_set("person.alex", "away", {"latitude": -27.56, "longitude": 153.10, "friendly_name": "Alex"})
+    hass.states.async_set(
+        "person.alex", "away", {"latitude": -27.56, "longitude": 153.10, "friendly_name": "Alex"}
+    )
     await hass.async_block_till_done()
-    check("person_moves", {"extra_api_calls": api.call_count - calls, "entities": snapshot(hass, history=False)})
+    check(
+        "person_moves",
+        {"extra_api_calls": api.call_count - calls, "entities": snapshot(hass, history=False)},
+    )
 
 
 async def test_refresh_service_and_cache(
@@ -91,7 +101,10 @@ async def test_refresh_service_and_cache(
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     after = api.call_count - first - inside
-    check("refresh_cache", {"first_load_calls": first, "refresh_inside_window": inside, "refresh_after_window": after})
+    check(
+        "refresh_cache",
+        {"first_load_calls": first, "refresh_inside_window": inside, "refresh_after_window": after},
+    )
 
 
 async def test_unload_everything(
@@ -100,10 +113,17 @@ async def test_unload_everything(
     freezer.move_to("2026-12-01T00:00:00+00:00")
     entries = await _load(hass, "three_locations_with_map")
     await _unload_all(hass)
-    left = sorted(s.entity_id for s in hass.states.async_all() if s.state != "unavailable" and s.entity_id.split(".")[0] in ("sensor", "geo_location"))
-    check("unload", {
-        "service_left": hass.services.has_service(DOMAIN, "refresh_prices"),
-        "domain_data_left": DOMAIN in hass.data,
-        "live_entities_left": left,
-        "entries": len(entries) > 0,
-    })
+    left = sorted(
+        s.entity_id
+        for s in hass.states.async_all()
+        if s.state != "unavailable" and s.entity_id.split(".")[0] in ("sensor", "geo_location")
+    )
+    check(
+        "unload",
+        {
+            "service_left": hass.services.has_service(DOMAIN, "refresh_prices"),
+            "domain_data_left": DOMAIN in hass.data,
+            "live_entities_left": left,
+            "entries": len(entries) > 0,
+        },
+    )

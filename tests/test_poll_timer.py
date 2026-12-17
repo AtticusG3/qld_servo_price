@@ -22,9 +22,18 @@ async def test_moving_tracker_does_not_postpone_the_poll(
 ) -> None:
     freezer.move_to("2026-12-01T00:00:00+00:00")
     await setup_world(hass)
-    entry_id, unique_id, title, data = SCENARIOS["three_locations_with_map"][2]  # tracks person.alex
-    entry = MockConfigEntry(domain=DOMAIN, entry_id=entry_id, unique_id=unique_id, title=title,
-                            data={**data, "is_master": True}, version=1, minor_version=1)
+    entry_id, unique_id, title, data = SCENARIOS["three_locations_with_map"][
+        2
+    ]  # tracks person.alex
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        entry_id=entry_id,
+        unique_id=unique_id,
+        title=title,
+        data={**data, "is_master": True},
+        version=1,
+        minor_version=1,
+    )
     entry.add_to_hass(hass)
     assert await async_setup_component(hass, DOMAIN, {})
     await hass.async_block_till_done()

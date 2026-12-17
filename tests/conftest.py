@@ -5,13 +5,14 @@ from __future__ import annotations
 from collections.abc import Generator
 from typing import Any
 
-# The test plugin ships its own empty custom_components package. Import ours first so
-# Home Assistant finds this integration rather than an empty namespace.
-import custom_components.qld_servo_price  # noqa: F401
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+
+# The test plugin ships its own empty custom_components package. Import ours first so
+# Home Assistant finds this integration rather than an empty namespace.
+import custom_components.qld_servo_price  # noqa: F401
 
 from .payload import HOME, PERSON, PRICES, PRICES_URL, SITES, SITES_URL, WORK
 
@@ -51,7 +52,15 @@ async def setup_world(hass: HomeAssistant) -> None:
     """Zones and trackers the scenarios point at."""
     assert await async_setup_component(hass, "zone", {})
     await hass.async_block_till_done()
-    hass.states.async_set("zone.home", "0", {"latitude": HOME[0], "longitude": HOME[1], "friendly_name": "Home"})
-    hass.states.async_set("zone.work", "0", {"latitude": WORK[0], "longitude": WORK[1], "friendly_name": "Work"})
-    hass.states.async_set("person.alex", "home", {"latitude": PERSON[0], "longitude": PERSON[1], "friendly_name": "Alex"})
+    hass.states.async_set(
+        "zone.home", "0", {"latitude": HOME[0], "longitude": HOME[1], "friendly_name": "Home"}
+    )
+    hass.states.async_set(
+        "zone.work", "0", {"latitude": WORK[0], "longitude": WORK[1], "friendly_name": "Work"}
+    )
+    hass.states.async_set(
+        "person.alex",
+        "home",
+        {"latitude": PERSON[0], "longitude": PERSON[1], "friendly_name": "Alex"},
+    )
     hass.states.async_set("device_tracker.no_gps", "home", {"friendly_name": "No GPS"})

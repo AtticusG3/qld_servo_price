@@ -49,9 +49,7 @@ def snapshot(hass: HomeAssistant, *, history: bool = True) -> dict[str, Any]:
             "device": (device.name, device.model) if device else None,
             "state": state.state if state else None,
             "attributes": {
-                k: v
-                for k, v in sorted(state.attributes.items())
-                if history or "_day_" not in k
+                k: v for k, v in sorted(state.attributes.items()) if history or "_day_" not in k
             }
             if state
             else None,
