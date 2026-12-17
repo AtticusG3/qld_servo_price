@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          # Home Assistant 2026.x needs Python 3.14; requirements-dev.txt pins the
+          # test harness (real HA 2026.10.4). Bump the two together.
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Show the Home Assistant under test
+        run: python -c "import homeassistant.const as c; print('homeassistant', c.__version__)"
+
+      - name: Lint
+        run: |
+          python -m ruff check custom_components tests
+          python -m ruff format --check custom_components tests
+
+      - name: Type check
+        run: python -m mypy --config-file mypy.ini custom_components/qld_servo_price
+
+      - name: Tests with coverage
+        run: >-
+          python -m pytest -q
+          --cov=custom_components/qld_servo_price
+          --cov-report=term-missing:skip-covered
+          --cov-fail-under=95
