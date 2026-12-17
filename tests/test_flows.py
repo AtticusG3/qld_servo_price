@@ -371,3 +371,41 @@ async def test_refresh_service_reports_a_failure(
     with pytest.raises(HomeAssistantError, match="Refresh failed"):
         await hass.services.async_call(DOMAIN, "refresh_prices", {}, blocking=True)
     _ = SITES
+
+
+async def test_changing_a_location_removes_entities_it_no_longer_has(
+    hass: HomeAssistant, api: AiohttpClientMocker
+) -> None:
+    """Dropping a fuel, shrinking the radius or turning off map pins must not leave
+    unavailable entities behind (2.1.1 cleaned these up; keep doing so)."""
+    data = _location("zone.home", fuels=["12", "3"])
+    data["enable_geo_entities"] = True
+    entry = await _loaded_entry(hass, ("Fuel near Home", "zone:zone.home", data))
+    ent_reg = er.async_get(hass)
+    gone = [
+        "sensor.fuel_near_home_alpha_fuel_diesel",  # fuel dropped
+        "sensor.fuel_near_home_best_diesel_nearby",  # fuel dropped
+        "sensor.fuel_near_home_charlie_gas_e10",  # out of the smaller radius
+    ]
+    kept = ["sensor.fuel_near_home_alpha_fuel_e10", "sensor.fuel_near_home_best_e10_nearby"]
+    for entity_id in gone + kept:
+        assert ent_reg.async_get(entity_id) is not None, entity_id
+    pins = [e.entity_id for e in ent_reg.entities.values() if e.domain == "geo_location"]
+    assert pins
+
+    (location,) = entry.subentries.values()
+    result = await entry.start_subentry_reconfigure_flow(hass, location.subentry_id)
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], _location("zone.home", fuels=["12"], radius=1)
+    )
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+
+    for entity_id in gone + pins:
+        assert ent_reg.async_get(entity_id) is None, entity_id
+    for entity_id in kept:
+        assert ent_reg.async_get(entity_id) is not None, entity_id
+        assert hass.states.get(entity_id).state != "unavailable", entity_id
+    # Statewide sensors follow the fuels too.
+    assert ent_reg.async_get("sensor.qld_statewide_prices_best_diesel_in_qld") is None
+    assert ent_reg.async_get("sensor.qld_statewide_prices_best_e10_in_qld") is not None

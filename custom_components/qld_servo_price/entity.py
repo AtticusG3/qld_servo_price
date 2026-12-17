@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.config_entries import ConfigSubentry
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -14,6 +15,20 @@ from .coordinator import QldFuelCoordinator
 
 MANUFACTURER = "Queensland fuel price API"
 _EMPTY_VIEW: dict[str, Any] = {"sites": {}, "global_cheapest": {}, "local_cheapest": {}}
+
+
+def remove_stale_entities(
+    hass: HomeAssistant, entry_id: str, platform: str, active_unique_ids: set[str]
+) -> None:
+    """Drop this platform's registry entries that setup no longer creates.
+
+    A location that loses a fuel, shrinks its radius or turns off map pins would
+    otherwise leave its old entities behind as unavailable.
+    """
+    ent_reg = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(ent_reg, entry_id):
+        if entity.domain == platform and entity.unique_id not in active_unique_ids:
+            ent_reg.async_remove(entity.entity_id)
 
 
 def fuel_label(fuel_id: str) -> str:

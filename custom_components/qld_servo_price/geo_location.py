@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import DOMAIN, ENABLE_GEO_ENTITIES, FUEL_TYPES, GEO_LOCATION_SOURCE
 from .coordinator import QldFuelConfigEntry, QldFuelCoordinator
-from .entity import QldFuelEntity, fuel_label, site_price
+from .entity import QldFuelEntity, fuel_label, remove_stale_entities, site_price
 
 PARALLEL_UPDATES = 0
 
@@ -33,20 +33,21 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    active: set[str] = set()
     for location in coordinator.locations:
         if not location.data.get(ENABLE_GEO_ENTITIES):
             continue
         fuels = [str(f) for f in location.data.get(FUEL_TYPES, [])]
         view = coordinator.data.locations[location.subentry_id]
-        async_add_entities(
-            [
-                StationPin(coordinator, location, site_id, fuel_id)
-                for site_id, site in view["sites"].items()
-                for fuel_id in fuels
-                if site_price(site, fuel_id) is not None
-            ],
-            config_subentry_id=location.subentry_id,
-        )
+        pins = [
+            StationPin(coordinator, location, site_id, fuel_id)
+            for site_id, site in view["sites"].items()
+            for fuel_id in fuels
+            if site_price(site, fuel_id) is not None
+        ]
+        active.update(p.unique_id for p in pins if p.unique_id)
+        async_add_entities(pins, config_subentry_id=location.subentry_id)
+    remove_stale_entities(hass, entry.entry_id, "geo_location", active)
 
 
 class StationPin(QldFuelEntity, GeolocationEvent):

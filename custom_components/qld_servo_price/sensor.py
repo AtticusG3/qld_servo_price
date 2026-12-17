@@ -22,6 +22,7 @@ from .coordinator import QldFuelConfigEntry, QldFuelCoordinator
 from .entity import (
     QldFuelEntity,
     fuel_label,
+    remove_stale_entities,
     site_price,
     statewide_device_info,
     station_site_attrs,
@@ -38,6 +39,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    active: set[str] = set()
     all_fuels: list[str] = []
     for location in coordinator.locations:
         fuels = [str(f) for f in location.data.get(FUEL_TYPES, [])]
@@ -53,12 +55,14 @@ async def async_setup_entry(
             entities.append(BestNearbySensor(coordinator, location, fuel_id))
             entities.append(BestInZoneSensor(coordinator, location, fuel_id))
         entities.append(LastApiResponseSensor(coordinator, location))
+        active.update(e.unique_id for e in entities if e.unique_id)
         async_add_entities(entities, config_subentry_id=location.subentry_id)
 
-    async_add_entities(
-        [StatewideBestSensor(coordinator, f) for f in all_fuels]
-        + [TrackedAreasBestSensor(coordinator, f) for f in all_fuels]
-    )
+    statewide: list[SensorEntity] = [StatewideBestSensor(coordinator, f) for f in all_fuels]
+    statewide += [TrackedAreasBestSensor(coordinator, f) for f in all_fuels]
+    active.update(e.unique_id for e in statewide if e.unique_id)
+    remove_stale_entities(hass, entry.entry_id, "sensor", active)
+    async_add_entities(statewide)
 
 
 class _PriceSensor(SensorEntity):
