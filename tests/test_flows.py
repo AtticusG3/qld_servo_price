@@ -409,3 +409,42 @@ async def test_changing_a_location_removes_entities_it_no_longer_has(
     # Statewide sensors follow the fuels too.
     assert ent_reg.async_get("sensor.qld_statewide_prices_best_diesel_in_qld") is None
     assert ent_reg.async_get("sensor.qld_statewide_prices_best_e10_in_qld") is not None
+
+
+@pytest.mark.parametrize("bad", ["", "not a number", "nan-ish", [1, 2]])
+async def test_malformed_tracker_coordinates_are_a_form_error(
+    hass: HomeAssistant, api: AiohttpClientMocker, bad: Any
+) -> None:
+    """A tracker with non-numeric coordinates is not offered, and picking it anyway
+    gives a form error instead of crashing the flow."""
+    entry = await _loaded_entry(hass)
+    hass.states.async_set("device_tracker.bad_gps", "home", {"latitude": bad, "longitude": 153.0})
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "location"), context={"source": "user"}
+    )
+    field = next(k for k in result["data_schema"].schema if str(k) == "location_entity")
+    options = result["data_schema"].schema[field].config["options"]
+    assert "device_tracker.bad_gps" not in [o["value"] for o in options]
+
+    # Coordinates go bad while the form is open (the dropdown was built earlier).
+    hass.states.async_set("person.alex", "home", {"latitude": bad, "longitude": 153.0})
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], _location("zone.home", fuels=["12"], tracker="person.alex")
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"location_entity": "location_entity_missing_coordinates"}
+
+
+async def test_zone_with_malformed_coordinates_is_a_form_error(
+    hass: HomeAssistant, api: AiohttpClientMocker
+) -> None:
+    entry = await _loaded_entry(hass)
+    hass.states.async_set("zone.broken", "0", {"latitude": "x", "longitude": 153.0})
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "location"), context={"source": "user"}
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], _location("zone.broken", fuels=["12"])
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"zone": "zone_not_found"}

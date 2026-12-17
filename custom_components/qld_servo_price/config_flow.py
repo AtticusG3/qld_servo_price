@@ -34,6 +34,7 @@ from .const import (
     TOKEN,
     ZONE,
 )
+from .coordinator import state_coords
 
 TOKEN_SCHEMA = vol.Schema({vol.Required(TOKEN): str})
 
@@ -109,8 +110,7 @@ def _tracker_options(hass: HomeAssistant, current: str | None) -> list[selector.
     options = [
         selector.SelectOptionDict(value=state.entity_id, label=state.name)
         for state in hass.states.async_all(("person", "device_tracker", "sensor"))
-        if state.attributes.get("latitude") is not None
-        and state.attributes.get("longitude") is not None
+        if state_coords(state)[0] is not None
     ]
     options.sort(key=lambda o: o["label"].lower())
     if current and all(o["value"] != current for o in options):
@@ -158,21 +158,22 @@ def _resolve(
     """Coordinates and a display name: from the tracker if chosen, else the zone."""
     if tracker := user_input.get(LOCATION_ENTITY):
         state = hass.states.get(tracker)
+        lat, lon = state_coords(state)
         if state is None:
             errors[LOCATION_ENTITY] = "location_entity_not_found"
-        elif (lat := state.attributes.get("latitude")) is None or (
-            lon := state.attributes.get("longitude")
-        ) is None:
+        elif lat is None or lon is None:
+            # Missing, or present but not numbers: either way there is no position.
             errors[LOCATION_ENTITY] = "location_entity_missing_coordinates"
         else:
-            return float(lat), float(lon), state.name
+            return lat, lon, state.name
     zone = hass.states.get(user_input[ZONE])
-    if zone is None or zone.attributes.get("latitude") is None:
+    lat, lon = state_coords(zone)
+    if zone is None or lat is None or lon is None:
         errors[ZONE] = "zone_not_found"
         return None
     if errors:
         return None
-    return float(zone.attributes["latitude"]), float(zone.attributes["longitude"]), zone.name
+    return lat, lon, zone.name
 
 
 def _location_unique_id(user_input: Mapping[str, Any]) -> str:

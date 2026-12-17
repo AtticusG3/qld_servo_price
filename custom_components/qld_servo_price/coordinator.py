@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_state_change_event
@@ -47,8 +47,8 @@ class FuelData:
     locations: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
-def _coords_from_state(hass: HomeAssistant, entity_id: str | None) -> Coords:
-    state = hass.states.get(entity_id) if entity_id else None
+def state_coords(state: State | None) -> Coords:
+    """A state's latitude and longitude as floats, or (None, None) if missing or not numbers."""
     if state is None:
         return None, None
     lat, lon = state.attributes.get("latitude"), state.attributes.get("longitude")
@@ -58,6 +58,10 @@ def _coords_from_state(hass: HomeAssistant, entity_id: str | None) -> Coords:
         return float(lat), float(lon)
     except TypeError, ValueError:
         return None, None
+
+
+def _coords_from_state(hass: HomeAssistant, entity_id: str | None) -> Coords:
+    return state_coords(hass.states.get(entity_id) if entity_id else None)
 
 
 def resolve_coords(hass: HomeAssistant, location: Mapping[str, Any]) -> Coords:
