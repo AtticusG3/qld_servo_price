@@ -1,257 +1,229 @@
-import voluptuous as vol
-from typing import Any
-from homeassistant import config_entries
-from homeassistant.core import callback
-from homeassistant.helpers import selector
-from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
+"""Config flow: one entry for the API token, one subentry per location."""
 
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, override
+
+import probatio as vol
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigEntryState,
+    ConfigFlow,
+    ConfigFlowResult,
+    ConfigSubentryFlow,
+    SubentryFlowResult,
+)
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import selector
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .api import QldFuelAuthError, QldFuelConnectionError, async_validate_token
 from .const import (
+    DEFAULT_FUELS,
+    DEFAULT_RADIUS_KM,
     DOMAIN,
     ENABLE_GEO_ENTITIES,
-    TOKEN,
-    RADIUS,
+    FUEL_LABELS,
     FUEL_TYPES,
-    FUEL_TYPES_OPTIONS,
+    LATITUDE,
     LOCATION_ENTITY,
+    LONGITUDE,
+    RADIUS,
+    SUBENTRY_LOCATION,
+    TOKEN,
     ZONE,
 )
-from .coordinator import async_validate_token, QldFuelAuthError, QldFuelConnectionError
-from .util import get_entry_value, resolve_location_from_input
+
+TOKEN_SCHEMA = vol.Schema({vol.Required(TOKEN): str})
 
 
-def _location_entity_selector_options(hass: Any) -> list[dict[str, str]]:
-    """Build dropdown options for entities that expose coordinates."""
-    states = getattr(hass, "states", None)
-    async_all = getattr(states, "async_all", None)
-    if async_all is None:
-        return []
-
-    options: list[dict[str, str]] = []
-    for state in async_all():
-        entity_id = getattr(state, "entity_id", "")
-        if not entity_id:
-            continue
-
-        domain = entity_id.split(".", 1)[0]
-        if domain not in {"person", "device_tracker", "sensor"}:
-            continue
-
-        attrs = getattr(state, "attributes", {})
-        if attrs.get("latitude") is None or attrs.get("longitude") is None:
-            continue
-
-        options.append({"value": entity_id, "label": state.name})
-
-    return sorted(options, key=lambda item: item["label"].lower())
+async def _check_token(hass: HomeAssistant, token: str) -> str | None:
+    """Return an error key, or None when the token works."""
+    try:
+        await async_validate_token(async_get_clientsession(hass), token)
+    except QldFuelAuthError:
+        return "invalid_auth"
+    except QldFuelConnectionError:
+        return "cannot_connect"
+    return None
 
 
-def _location_entity_selector(
-    hass: Any, current_location_entity: str | None = None
-) -> selector.SelectSelector:
-    """Create a dropdown selector constrained to entities with coordinates."""
-    options = _location_entity_selector_options(hass)
-    option_values = {item["value"] for item in options}
-    if current_location_entity and current_location_entity not in option_values:
-        options.append({"value": current_location_entity, "label": current_location_entity})
+class QldFuelConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Add the API token. Locations are added afterwards as subentries."""
 
-    return selector.SelectSelector(
-        selector.SelectSelectorConfig(options=options, mode="dropdown")
-    )
+    VERSION = 2
+    MINOR_VERSION = 1
 
+    @classmethod
+    @callback
+    @override
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        return {SUBENTRY_LOCATION: LocationSubentryFlow}
 
-def _location_options_schema(
-    hass: Any,
-    *,
-    data: dict[str, Any] | None = None,
-    options: dict[str, Any] | None = None,
-) -> dict[Any, Any]:
-    """Shared zone, radius, fuel, and geo fields for user/reconfigure/options flows."""
-    data = data or {}
-    options = options or {}
-
-    current_location_entity = options.get(LOCATION_ENTITY, data.get(LOCATION_ENTITY))
-    location_entity_key: vol.Optional | vol.Required = vol.Optional(LOCATION_ENTITY)
-    if current_location_entity:
-        location_entity_key = vol.Optional(LOCATION_ENTITY, default=current_location_entity)
-
-    return {
-        location_entity_key: _location_entity_selector(hass, current_location_entity),
-        vol.Required(ZONE, default=options.get(ZONE, data.get(ZONE, "zone.home"))): selector.EntitySelector(
-            selector.EntitySelectorConfig(domain="zone")
-        ),
-        vol.Required(RADIUS, default=options.get(RADIUS, data.get(RADIUS, 5))): selector.NumberSelector(
-            selector.NumberSelectorConfig(min=1, max=100, step=1, unit_of_measurement="km")
-        ),
-        vol.Required(
-            FUEL_TYPES,
-            default=options.get(FUEL_TYPES, data.get(FUEL_TYPES, ["12", "5", "3"])),
-        ): selector.SelectSelector(
-            selector.SelectSelectorConfig(options=FUEL_TYPES_OPTIONS, multiple=True)
-        ),
-        vol.Optional(
-            ENABLE_GEO_ENTITIES,
-            default=options.get(ENABLE_GEO_ENTITIES, data.get(ENABLE_GEO_ENTITIES, False)),
-        ): selector.BooleanSelector(),
-    }
-
-
-class QldFuelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[misc,call-arg]
-    VERSION = 1
-
-    @staticmethod
-    @callback  # type: ignore[untyped-decorator]
-    def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> config_entries.OptionsFlow:
-        """Return the options flow handler."""
-        return QldFuelOptionsFlowHandler(config_entry)
-
-    @staticmethod
-    def _build_location_unique_id(user_input: dict[str, Any], lat: float, lon: float) -> str:
-        """Build a stable unique ID for this configured location."""
-        location_entity_id = user_input.get(LOCATION_ENTITY)
-        if location_entity_id:
-            return f"location:{location_entity_id}"
-
-        zone_id = user_input.get(ZONE)
-        if zone_id:
-            return f"zone:{zone_id}"
-
-        return f"coords:{lat:.6f},{lon:.6f}"
-
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
-        """Handle the initial setup of an instance."""
-        entries = self._async_current_entries()
-        master_entry = next((e for e in entries if e.data.get("is_master")), None)
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
-
         if user_input is not None:
-            lat, lon, location_name = resolve_location_from_input(
-                self.hass, user_input, errors
-            )
-            if lat is not None and lon is not None:
-                await self.async_set_unique_id(self._build_location_unique_id(user_input, lat, lon))
-                self._abort_if_unique_id_configured()
-                user_input["is_master"] = not bool(master_entry)
+            if not (error := await _check_token(self.hass, user_input[TOKEN])):
+                return self.async_create_entry(
+                    title="QLD Service Station Prices", data={TOKEN: user_input[TOKEN]}
+                )
+            errors["base"] = error
+        return self.async_show_form(step_id="user", data_schema=TOKEN_SCHEMA, errors=errors)
 
-                if master_entry:
-                    user_input[TOKEN] = master_entry.data.get(TOKEN)
-                else:
-                    try:
-                        await async_validate_token(self.hass, user_input.get(TOKEN))
-                    except QldFuelAuthError:
-                        errors["base"] = "invalid_auth"
-                    except QldFuelConnectionError:
-                        errors["base"] = "cannot_connect"
-
-                if not errors:
-                    user_input[CONF_LATITUDE] = lat
-                    user_input[CONF_LONGITUDE] = lon
-
-                    title = f"Fuel near {location_name}"
-                    return self.async_create_entry(title=title, data=user_input)
-
-        fields: dict[Any, Any] = {}
-        if not master_entry:
-            fields[vol.Required(TOKEN)] = str
-        fields.update(_location_options_schema(self.hass))
-
-        return self.async_show_form(step_id="user", data_schema=vol.Schema(fields), errors=errors)
-
-    async def async_step_reauth(self, entry_data: dict[str, Any]) -> config_entries.ConfigFlowResult:
-        """Handle flow initiated by reauthentication."""
-        self.context["entry_id"] = self._get_reauth_entry().entry_id
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
         self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.ConfigFlowResult:
-        """Prompt for and validate a new subscriber token."""
-        errors = {}
+    ) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
-            token = user_input.get(TOKEN)
-            try:
-                await async_validate_token(self.hass, token)
-            except QldFuelAuthError:
-                errors["base"] = "invalid_auth"
-            except QldFuelConnectionError:
-                errors["base"] = "cannot_connect"
-            else:
-                entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
-                if entry:
-                    self.hass.config_entries.async_update_entry(
-                        entry,
-                        data={**entry.data, TOKEN: token},
-                    )
-                return self.async_abort(reason="reauth_successful")
-
+            if not (error := await _check_token(self.hass, user_input[TOKEN])):
+                return self.async_update_reload_and_abort(
+                    self._get_reauth_entry(), data_updates={TOKEN: user_input[TOKEN]}
+                )
+            errors["base"] = error
         return self.async_show_form(
-            step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(TOKEN): str}),
+            step_id="reauth_confirm", data_schema=TOKEN_SCHEMA, errors=errors
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Replace the token without waiting for it to fail."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if not (error := await _check_token(self.hass, user_input[TOKEN])):
+                return self.async_update_reload_and_abort(
+                    self._get_reconfigure_entry(), data_updates={TOKEN: user_input[TOKEN]}
+                )
+            errors["base"] = error
+        return self.async_show_form(step_id="reconfigure", data_schema=TOKEN_SCHEMA, errors=errors)
+
+
+def _tracker_options(hass: HomeAssistant, current: str | None) -> list[selector.SelectOptionDict]:
+    """People, trackers and sensors that report coordinates, for the dropdown."""
+    options = [
+        selector.SelectOptionDict(value=state.entity_id, label=state.name)
+        for state in hass.states.async_all(("person", "device_tracker", "sensor"))
+        if state.attributes.get("latitude") is not None
+        and state.attributes.get("longitude") is not None
+    ]
+    options.sort(key=lambda o: o["label"].lower())
+    if current and all(o["value"] != current for o in options):
+        options.append(selector.SelectOptionDict(value=current, label=current))
+    return options
+
+
+def _location_schema(hass: HomeAssistant, current: Mapping[str, Any]) -> vol.Schema:
+    tracker = current.get(LOCATION_ENTITY)
+    tracker_key = (
+        vol.Optional(LOCATION_ENTITY, default=tracker) if tracker else vol.Optional(LOCATION_ENTITY)
+    )
+    fuel_options = [selector.SelectOptionDict(value=k, label=v) for k, v in FUEL_LABELS.items()]
+    return vol.Schema(
+        {
+            tracker_key: selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=_tracker_options(hass, tracker),
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Required(ZONE, default=current.get(ZONE, "zone.home")): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="zone")
+            ),
+            vol.Required(
+                RADIUS, default=current.get(RADIUS, DEFAULT_RADIUS_KM)
+            ): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1, max=100, step=1, unit_of_measurement="km")
+            ),
+            vol.Required(
+                FUEL_TYPES, default=current.get(FUEL_TYPES, DEFAULT_FUELS)
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=fuel_options, multiple=True)
+            ),
+            vol.Optional(
+                ENABLE_GEO_ENTITIES, default=current.get(ENABLE_GEO_ENTITIES, False)
+            ): selector.BooleanSelector(),
+        }
+    )
+
+
+def _resolve(
+    hass: HomeAssistant, user_input: Mapping[str, Any], errors: dict[str, str]
+) -> tuple[float, float, str] | None:
+    """Coordinates and a display name: from the tracker if chosen, else the zone."""
+    if tracker := user_input.get(LOCATION_ENTITY):
+        state = hass.states.get(tracker)
+        if state is None:
+            errors[LOCATION_ENTITY] = "location_entity_not_found"
+        elif (lat := state.attributes.get("latitude")) is None or (
+            lon := state.attributes.get("longitude")
+        ) is None:
+            errors[LOCATION_ENTITY] = "location_entity_missing_coordinates"
+        else:
+            return float(lat), float(lon), state.name
+    zone = hass.states.get(user_input[ZONE])
+    if zone is None or zone.attributes.get("latitude") is None:
+        errors[ZONE] = "zone_not_found"
+        return None
+    if errors:
+        return None
+    return float(zone.attributes["latitude"]), float(zone.attributes["longitude"]), zone.name
+
+
+def _location_unique_id(user_input: Mapping[str, Any]) -> str:
+    if tracker := user_input.get(LOCATION_ENTITY):
+        return f"location:{tracker}"
+    return f"zone:{user_input[ZONE]}"
+
+
+class LocationSubentryFlow(ConfigSubentryFlow):
+    """Add or change one location: tracker or zone, radius, fuels, map pins."""
+
+    def _check_loaded(self) -> SubentryFlowResult | None:
+        if self._get_entry().state is not ConfigEntryState.LOADED:
+            return self.async_abort(reason="entry_not_loaded")
+        return None
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        if aborted := self._check_loaded():
+            return aborted
+        errors: dict[str, str] = {}
+        if user_input is not None and (found := _resolve(self.hass, user_input, errors)):
+            lat, lon, name = found
+            return self.async_create_entry(
+                title=f"Fuel near {name}",
+                data={**user_input, LATITUDE: lat, LONGITUDE: lon},
+                unique_id=_location_unique_id(user_input),
+            )
+        return self.async_show_form(
+            step_id="user",
+            data_schema=_location_schema(self.hass, user_input or {}),
             errors=errors,
         )
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.ConfigFlowResult:
-        """Handle reconfiguration of an existing entry."""
-        entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
-        entries = self._async_current_entries()
-        master_entry = next((e for e in entries if e.data.get("is_master")), None)
-        is_master = entry and entry.data.get("is_master", False)
+    ) -> SubentryFlowResult:
+        if aborted := self._check_loaded():
+            return aborted
+        subentry = self._get_reconfigure_subentry()
         errors: dict[str, str] = {}
-
-        if user_input is not None:
-            lat, lon, location_name = resolve_location_from_input(
-                self.hass, user_input, errors
+        if user_input is not None and (found := _resolve(self.hass, user_input, errors)):
+            lat, lon, name = found
+            return self.async_update_and_abort(
+                self._get_entry(),
+                subentry,
+                title=f"Fuel near {name}",
+                data={**user_input, LATITUDE: lat, LONGITUDE: lon},
+                unique_id=_location_unique_id(user_input),
             )
-            if lat is not None and lon is not None:
-                updates = dict(user_input)
-                updates["is_master"] = is_master
-                if not is_master and master_entry:
-                    updates[TOKEN] = master_entry.data.get(TOKEN)
-
-                updates[CONF_LATITUDE] = lat
-                updates[CONF_LONGITUDE] = lon
-
-                return self.async_update_reload_and_abort(
-                    entry,
-                    title=f"Fuel near {location_name}",
-                    data=updates,
-                )
-
-        data = entry.data if entry else {}
-        options = entry.options if entry else {}
-
-        fields: dict[Any, Any] = {}
-        if is_master:
-            fields[vol.Required(TOKEN, default=data.get(TOKEN, ""))] = str
-        fields.update(_location_options_schema(self.hass, data=data, options=options))
-
-        return self.async_show_form(step_id="reconfigure", data_schema=vol.Schema(fields), errors=errors)
-
-
-class QldFuelOptionsFlowHandler(config_entries.OptionsFlow):  # type: ignore[misc]
-    """Handle options flow for QLD Service Station Prices."""
-
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        """Initialize options flow."""
-        self.config_entry = config_entry
-
-    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> config_entries.ConfigFlowResult:
-        """Manage zone, radius, and fuel type options."""
-        errors: dict[str, str] = {}
-
-        if user_input is not None:
-            lat, lon, _ = resolve_location_from_input(self.hass, user_input, errors)
-            if lat is not None and lon is not None:
-                user_input[CONF_LATITUDE] = lat
-                user_input[CONF_LONGITUDE] = lon
-                return self.async_create_entry(title="", data=user_input)
-
-        options = self.config_entry.options
-        data = self.config_entry.data
-
         return self.async_show_form(
-            step_id="init",
+            step_id="reconfigure",
+            data_schema=_location_schema(self.hass, user_input or subentry.data),
             errors=errors,
-            data_schema=vol.Schema(_location_options_schema(self.hass, data=data, options=options)),
         )

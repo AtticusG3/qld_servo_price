@@ -578,6 +578,46 @@
       ],
       "enabled_by_default": false,
       "state": "179.9"
+    },
+    "sensor.qld_statewide_prices_best_unleaded_95_in_qld": {
+      "attributes": {
+        "Location": "-27.6, 153.12",
+        "address": "8 Example St 4122",
+        "distance_km": "N/A",
+        "friendly_name": "QLD statewide prices Best Unleaded 95 in QLD",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "state_class": "measurement",
+        "station_name": "Work Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "197.9"
+    },
+    "sensor.qld_statewide_prices_best_unleaded_95_in_tracked_areas": {
+      "attributes": {
+        "Location": "-27.6, 153.12",
+        "address": "8 Example St 4122",
+        "distance_km": "N/A",
+        "friendly_name": "QLD statewide prices Best Unleaded 95 in tracked areas",
+        "latitude": -27.6,
+        "longitude": 153.12,
+        "state_class": "measurement",
+        "station_name": "Work Fuel",
+        "unit_of_measurement": "\u00a2/L"
+      },
+      "category": "diagnostic",
+      "device": [
+        "QLD statewide prices",
+        "Statewide monitor"
+      ],
+      "enabled_by_default": false,
+      "state": "197.9"
     }
   }
 }

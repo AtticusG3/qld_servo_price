@@ -1,8 +1,8 @@
 """Golden characterisation: what each scenario shows a user, end to end on real HA.
 
 Written against the version 1 code (one config entry per location) before the move to
-subentries. The entries are created as version 1, so after the change these same tests
-also prove the migration keeps every entity ID, name, state and attribute.
+subentries, and kept creating version 1 entries: every run goes through the migration,
+so these goldens also prove it keeps every entity ID, name, state and attribute.
 """
 
 from __future__ import annotations
@@ -23,8 +23,7 @@ DOMAIN = "qld_servo_price"
 
 
 async def _unload_all(hass: HomeAssistant) -> None:
-    """Unload in reverse order. Version 1 hands the master role to the next entry on
-    unload and reloads it, so unloading the master first leaves a reload in flight."""
+    """Unload every loaded entry, last first."""
     for entry in reversed(hass.config_entries.async_entries(DOMAIN)):
         if entry.state is ConfigEntryState.LOADED:
             await hass.config_entries.async_unload(entry.entry_id)
@@ -121,6 +120,7 @@ async def test_unload_everything(
     check(
         "unload",
         {
+            # Registered once in async_setup, like core integrations: stays while HA runs.
             "service_left": hass.services.has_service(DOMAIN, "refresh_prices"),
             "domain_data_left": DOMAIN in hass.data,
             "live_entities_left": left,

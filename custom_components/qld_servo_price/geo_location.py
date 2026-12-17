@@ -1,45 +1,22 @@
-"""Map-oriented geolocation entities for in-range station fuel prices."""
+"""Map pins: one geo_location entity per in-range station and fuel, when enabled."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from homeassistant.components.geo_location import GeolocationEvent
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.config_entries import ConfigSubentry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-try:
-    from homeassistant.config_entries import ConfigEntry
-except ImportError:  # pragma: no cover
-    ConfigEntry = Any
+from .const import DOMAIN, ENABLE_GEO_ENTITIES, FUEL_TYPES, GEO_LOCATION_SOURCE
+from .coordinator import QldFuelConfigEntry, QldFuelCoordinator
+from .entity import QldFuelEntity, fuel_label, site_price
 
-try:
-    from homeassistant.core import HomeAssistant
-except ImportError:  # pragma: no cover
-    HomeAssistant = Any
+PARALLEL_UPDATES = 0
 
-from .const import (
-    DOMAIN,
-    ENABLE_GEO_ENTITIES,
-    FUEL_TYPES,
-    GEO_LOCATION_SOURCE,
-)
-from .sensor_common import device_info_for_entry, get_fuel_data
-from .util import (
-    fuel_label_for_id,
-    get_entry_value,
-    iter_site_fuel_pairs,
-    remove_stale_registry_entities,
-    site_price_for_fuel,
-)
-
-PARALLEL_UPDATES = 1
-
-DEFAULT_DISTANCE_UNIT = "km"
-
-FUEL_ID_TO_ICON: dict[str, str] = {
-    "12": "mdi:gas-station",  # E10
+FUEL_ICONS: dict[str, str] = {
+    "12": "mdi:gas-station",
     "2": "mdi:gas-station-outline",
     "5": "mdi:gas-station",
     "8": "mdi:fire",
@@ -50,146 +27,95 @@ FUEL_ID_TO_ICON: dict[str, str] = {
 }
 
 
-def geo_entities_enabled(entry: ConfigEntry) -> bool:
-    """Return True when map geo entities are enabled for this config entry."""
-    return bool(get_entry_value(entry, ENABLE_GEO_ENTITIES, False))
-
-
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: QldFuelConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up geolocation entities when enabled."""
     coordinator = entry.runtime_data
-
-    if not geo_entities_enabled(entry):
-        remove_stale_registry_entities(
-            hass,
-            entry,
-            set(),
-            unique_id_prefix=f"{DOMAIN}_geo_{entry.entry_id}_",
+    for location in coordinator.locations:
+        if not location.data.get(ENABLE_GEO_ENTITIES):
+            continue
+        fuels = [str(f) for f in location.data.get(FUEL_TYPES, [])]
+        view = coordinator.data.locations[location.subentry_id]
+        async_add_entities(
+            [
+                StationPin(coordinator, location, site_id, fuel_id)
+                for site_id, site in view["sites"].items()
+                for fuel_id in fuels
+                if site_price(site, fuel_id) is not None
+            ],
+            config_subentry_id=location.subentry_id,
         )
-        return
-
-    chosen_fuels = get_entry_value(entry, FUEL_TYPES, [])
-    sites_data = coordinator.data.get("sites", {})
-
-    entities: list[QldFuelStationGeoEvent] = []
-    active_unique_ids: set[str] = set()
-
-    for site_id, fuel_id in iter_site_fuel_pairs(sites_data, chosen_fuels):
-        entity = QldFuelStationGeoEvent(coordinator, site_id, fuel_id)
-        entities.append(entity)
-        active_unique_ids.add(entity.unique_id)
-
-    remove_stale_registry_entities(
-        hass,
-        entry,
-        active_unique_ids,
-        unique_id_prefix=f"{DOMAIN}_geo_{entry.entry_id}_",
-    )
-    async_add_entities(entities)
 
 
-class QldFuelStationGeoEvent(CoordinatorEntity, GeolocationEvent):  # type: ignore[misc]
-    """Geolocation pin for one station fuel price (Map geo_location_sources)."""
+class StationPin(QldFuelEntity, GeolocationEvent):
+    """A station's price for one fuel, as a pin for the Map card."""
 
-    _attr_has_entity_name = True
     _attr_translation_key = "station_map_pin"
     _attr_source = GEO_LOCATION_SOURCE
+    _attr_unit_of_measurement = "km"
 
-    def __init__(self, coordinator: Any, site_id: str, fuel_id: str) -> None:
-        super().__init__(coordinator)
+    def __init__(
+        self, coordinator: QldFuelCoordinator, location: ConfigSubentry, site_id: str, fuel_id: str
+    ) -> None:
+        super().__init__(coordinator, location)
         self.site_id = site_id
         self.fuel_id = fuel_id
-        self._attr_unique_id = f"{DOMAIN}_geo_{coordinator.entry.entry_id}_{fuel_id}_{site_id}"
-        self._attr_icon = FUEL_ID_TO_ICON.get(fuel_id, "mdi:gas-station")
-        self._sync_map_pin_placeholders()
-
-    def _site_data(self) -> dict[str, Any]:
-        """Return processed site data for this geo event."""
-        site = self.coordinator.data.get("sites", {}).get(self.site_id, {})
-        return site if isinstance(site, dict) else {}
-
-    def _sync_map_pin_placeholders(self) -> None:
-        site = self._site_data()
-        site_name = site.get("name") or "Unknown"
-        price = site_price_for_fuel(site, self.fuel_id)
-        price_text = "?"
-        if price is not None:
-            try:
-                price_text = f"{float(price):.1f}"
-            except (TypeError, ValueError):
-                price_text = "?"
-        self._attr_translation_placeholders = {
-            "fuel_type": fuel_label_for_id(self.fuel_id),
-            "price": price_text,
-            "station": site_name,
-        }
-
-    def _handle_coordinator_update(self) -> None:
-        self._sync_map_pin_placeholders()
-        super()._handle_coordinator_update()
+        self._attr_unique_id = f"{DOMAIN}_geo_{location.subentry_id}_{fuel_id}_{site_id}"
+        self._attr_icon = FUEL_ICONS.get(fuel_id, "mdi:gas-station")
+        self._set_name()
 
     @property
-    def device_info(self) -> DeviceInfo:
-        return device_info_for_entry(self.coordinator.entry)
+    def _site(self) -> dict[str, Any]:
+        site: dict[str, Any] = self.view["sites"].get(self.site_id, {})
+        return site
+
+    def _set_name(self) -> None:
+        price = site_price(self._site, self.fuel_id)
+        self._attr_translation_placeholders = {
+            "fuel_type": fuel_label(self.fuel_id),
+            "price": "?" if price is None else f"{price:.1f}",
+            "station": self._site.get("name") or "Unknown",
+        }
+
+    def _location_updated(self) -> None:
+        self._set_name()
+
+    def _float(self, key: str) -> float | None:
+        # filter_to_location stores these as floats; a station that drops out of
+        # range leaves an empty site, so the value is then None.
+        value = self._site.get(key)
+        return None if value is None else float(value)
 
     @property
     def latitude(self) -> float | None:
-        """Return latitude (overridden so coordinator updates are not cached stale)."""
-        lat = self._site_data().get("latitude")
-        try:
-            return float(lat) if lat is not None else None
-        except (TypeError, ValueError):
-            return None
+        return self._float("latitude")
 
     @property
     def longitude(self) -> float | None:
-        """Return longitude (overridden so coordinator updates are not cached stale)."""
-        lon = self._site_data().get("longitude")
-        try:
-            return float(lon) if lon is not None else None
-        except (TypeError, ValueError):
-            return None
+        return self._float("longitude")
 
     @property
     def distance(self) -> float | None:
-        """Return distance in km (overridden so coordinator updates are not cached stale)."""
-        d = self._site_data().get("distance")
-        try:
-            return float(d) if d is not None else None
-        except (TypeError, ValueError):
-            return None
-
-    @property
-    def unit_of_measurement(self) -> str:
-        return DEFAULT_DISTANCE_UNIT
+        return self._float("distance")
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        site = self._site_data()
-        price = site_price_for_fuel(site, self.fuel_id)
-
-        cheapest = get_fuel_data(
-            self.coordinator.data.get("local_cheapest"), self.fuel_id
-        )
-        cheapest_price = cheapest.get("price") if cheapest else None
-
+        site = self._site
+        price = site_price(site, self.fuel_id)
+        cheapest = self.view["local_cheapest"].get(self.fuel_id)
         attrs: dict[str, Any] = {
             "fuel_id": self.fuel_id,
-            "fuel_label": fuel_label_for_id(self.fuel_id),
+            "fuel_label": fuel_label(self.fuel_id),
             "station_name": site.get("name"),
             "address": f"{site.get('address', '')} {site.get('postcode', '')}".strip(),
         }
         if price is not None:
             attrs["price"] = price
-        if cheapest_price is not None and price is not None:
-            try:
+            if cheapest is not None:
                 attrs["price_delta_to_cheapest_in_zone"] = round(
-                    float(price) - float(cheapest_price), 1
+                    price - float(cheapest["price"]), 1
                 )
-            except (TypeError, ValueError):
-                pass
-            attrs["cheapest_price_in_zone"] = cheapest_price
-
+                attrs["cheapest_price_in_zone"] = cheapest["price"]
         return attrs
