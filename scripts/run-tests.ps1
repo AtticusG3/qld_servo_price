@@ -1,7 +1,7 @@
 param(
     [switch]$Install,
     [switch]$InstallPython,
-    [string]$PythonVersion = "3.12"
+    [string]$PythonVersion = "3.14"
 )
 
 $ErrorActionPreference = "Stop"
@@ -83,8 +83,13 @@ if ($LASTEXITCODE -ne 0) {
     throw "pytest is not installed in .venv. Run .\scripts\run-tests.ps1 -Install"
 }
 
-Invoke-CheckedCommand -Exe $venvPython -CommandArgs @("-m", "pytest", "-q", "tests\components\qld_servo_price")
+Invoke-CheckedCommand -Exe $venvPython -CommandArgs @("-m", "ruff", "check", "custom_components", "tests")
+Invoke-CheckedCommand -Exe $venvPython -CommandArgs @("-m", "ruff", "format", "--check", "custom_components", "tests")
 Invoke-CheckedCommand -Exe $venvPython -CommandArgs @(
     "-m", "mypy", "--config-file", "mypy.ini",
     "custom_components\qld_servo_price"
+)
+Invoke-CheckedCommand -Exe $venvPython -CommandArgs @(
+    "-m", "pytest", "-q",
+    "--cov=custom_components\qld_servo_price", "--cov-fail-under=95"
 )

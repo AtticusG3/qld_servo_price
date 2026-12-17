@@ -2,6 +2,32 @@
 
 All notable changes to this project are documented in this file.
 
+## [3.0.0] - Unreleased
+
+Upgrade note: needs Home Assistant 2026.9 or newer. Existing setups are merged automatically on first start; every entity keeps its ID and history. Take a backup first: there is no way back to 2.x without one.
+
+### Changed
+
+- One integration entry now holds the token, and each location is a sub-entry with its own **Add location** and **Change location** screens. Version 2.x entries (one per location) are merged into one on upgrade.
+- Reauthentication and **Reconfigure** change the token once, for every location.
+- The statewide sensors cover every fuel any location tracks, not only the first entry's.
+- "Best ... in tracked areas" updates when a tracked person moves.
+- Minimum Home Assistant raised to 2026.9.
+
+### Fixed
+
+- The **Configure** screen failed to open on Home Assistant 2025.12 and later.
+- Changing a location with **Reconfigure** was ignored once its options had been saved.
+- Reauthentication updated only one entry; the others kept the rejected token.
+- A tracked person whose position updated more often than every six hours stopped prices updating for that location.
+
+### Removed
+
+- The options flow (location settings live on the location now).
+- The Platinum quality-scale claim, and `docs/quality-scale.md`, which listed rules the code did not meet.
+- The `.kg` knowledge graph and the `pyscript` example.
+- The test suite that replaced Home Assistant with stand-ins; the tests now run on real Home Assistant 2026.10.
+
 ## [2.1.1] - 2026-07-09
 
 ### Changed

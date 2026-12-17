@@ -4,13 +4,14 @@ Home Assistant custom integration for **Queensland (Australia) retail fuel price
 
 **Domain:** `qld_servo_price`  
 **Integration type:** service (cloud polling)  
-**Declared quality scale:** Platinum (see `manifest.json` and the [Integration Quality Scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/)).
+**Version:** 3.0.0 (one entry for your token, one sub-entry per location; see [Upgrading from 2.x](#upgrading-from-2x))
 
 Further reading: [Operations and CI](docs/integration-operations.md) · [API reference (contributors)](docs/fuel-prices-qld-api-reference.md) · [Contributing](CONTRIBUTING.md)
 
 ## Requirements
 
-- **Home Assistant** 2024.1 or newer (minimum declared in [`hacs.json`](hacs.json)). Integration branding in the UI uses local assets under `custom_components/qld_servo_price/brand/` and requires **Home Assistant 2026.3 or newer**; on older cores the integration still works but may not show custom icons in Settings.
+- **Home Assistant 2026.9** or newer (minimum declared in [`hacs.json`](hacs.json)). For older Home Assistant, stay on 2.1.1, but note its **Configure** screen fails on 2025.12 and later.
+- The **Recorder** integration (on by default); the 7- and 14-day price statistics come from it.
 - A valid **Fuel Prices QLD Data Consumer Token** ([publisher and consumer sign-up](https://forms.office.com/Pages/ResponsePage.aspx?id=XbdJc0AKKUSHYhmf2mnq-9XqCWIciN5Osw2Y74gWzu9UQ0pCR1dPV0FWR1ZPN0FYSEc0UEVQMkQzMyQlQCN0PWcu)).
 - Outbound HTTPS from Home Assistant to the Fuel Prices QLD API.
 
@@ -19,9 +20,10 @@ Further reading: [Operations and CI](docs/integration-operations.md) · [API ref
 - **Per-station sensors** for each selected fuel product within your configured radius.
 - **Summary sensors** for best prices (nearby, optional statewide and multi-area views).
 - **Optional** `geo_location` entities for map pins (off by default).
-- **Config flow** for setup, options, reconfigure, and reauthentication when the token fails.
+- **One token, many locations:** enter the token once, then add as many locations as you like. Each is a zone or a tracked person, with its own radius, fuels and map pins.
+- **UI setup** with reauthentication when the token stops working, and a screen to change the token or any location later.
 - **Diagnostics** download (sensitive fields redacted).
-- **Scheduled polling** plus a manual **refresh** action shared across all entries.
+- **Scheduled polling** every six hours plus a manual **refresh** action. One download serves every location.
 
 Scheme overview (consumer-facing): [Fuel Prices Queensland](https://fuelpricesqld.com.au/). Official API PDF: [FuelPricesQLDDirectAPI(OUT)v1.6.pdf](https://www.fuelpricesqld.com.au/documents/FuelPricesQLDDirectAPI(OUT)v1.6.pdf).
 
@@ -31,7 +33,19 @@ Scheme overview (consumer-facing): [Fuel Prices Queensland](https://fuelpricesql
 2. Install the integration:
    - **Manual:** Copy [`custom_components/qld_servo_price`](custom_components/qld_servo_price) into `<config>/custom_components/` on your Home Assistant host, then restart Home Assistant.
    - **HACS:** Add this repository under **HACS > Custom repositories** (if you distribute it that way), then install the integration and restart as prompted.
-3. In Home Assistant go to **Settings** > **Devices & services** > **Add integration** and search for **QLD Service Station Prices**.
+3. In Home Assistant go to **Settings** > **Devices & services** > **Add integration**, search for **QLD Service Station Prices** and enter your token.
+4. On the integration's page, choose **Add location** for each place you want prices for.
+
+### Upgrading from 2.x
+
+Version 2.x made one integration entry per location and copied the token into each. On the first start after upgrading, 3.0 merges them into one entry with a location for each old entry:
+
+- Every entity keeps its entity ID, history, and place on dashboards and in automations.
+- Location settings carry over, including anything changed under the old **Configure** screen.
+- A location you had disabled stays disabled. Re-enable it by enabling its device.
+- The token from the old first ("master") entry is kept. If your entries held different tokens, check the token works afterwards (reauthentication starts by itself if it doesn't).
+
+There is no way back to 2.x short of restoring a backup, so take one before upgrading.
 
 ### Migrating from another custom integration or domain
 
@@ -39,13 +53,18 @@ If you previously used a different domain or fork name: remove the old integrati
 
 ## Configuration parameters
 
-These options are set during setup and can be changed later via the integration’s **Configure** and **Options** flows.
+**The integration** holds one setting, changed with **Reconfigure** on the integration's menu (or prompted for automatically when the API rejects it):
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `subscriber_token` | Yes | Fuel Prices QLD data consumer token. Every location uses it. |
+
+**Each location** is added with **Add location** and changed with **Change location** on that location's menu:
 
 | Parameter | Required | Default | Constraints | Description |
 |-----------|----------|---------|-------------|-------------|
-| `subscriber_token` | Yes, on the **first** config entry only | none | GUID from Fuel Prices QLD | Authenticates API access. Further entries reuse the master entry’s token. |
-| `location_entity` | No | none | `person`, `device_tracker`, or `sensor` entities that expose `latitude` and `longitude` | When set, coordinates come from this entity; otherwise the zone below is used. |
-| `zone` | Yes | `zone.home` | Zone entity | Fallback reference location and naming context when `location_entity` is unset or has invalid coordinates. Still required when using a tracker. |
+| `location_entity` | No | none | `person`, `device_tracker`, or `sensor` entities that expose `latitude` and `longitude` | When set, prices follow this entity; otherwise the zone below is used. |
+| `zone` | Yes | `zone.home` | Zone entity | Used when there is no tracker or it has no position, and for the location's name. |
 | `radius` | Yes | `5` | 1–100 km | Maximum distance from the reference point to include stations. |
 | `fuel_types` | Yes | E10, Unleaded 95, Diesel (`12`, `5`, `3`) | Subset of supported IDs (see table below) | Which products get entities. |
 | `enable_geo_entities` | No | `false` | boolean | Creates `geo_location` entities for map use; registry can grow quickly. |
@@ -67,8 +86,8 @@ These options are set during setup and can be changed later via the integration�
 
 ### Devices
 
-- **Local service device** (per config entry): groups per-station sensors, nearby/local summary sensors, optional map pins, and diagnostics for that entry.
-- **QLD statewide prices** (service device): hosts Queensland-wide and “all tracked areas” summary sensors created by the **master** entry only.
+- **One device per location** ("Fuel near Home" and so on): groups its station sensors, its best-price sensors, its map pins and its diagnostic sensor.
+- **QLD statewide prices**: Queensland-wide and "all tracked areas" summary sensors, one pair for every fuel any location tracks.
 
 ### Sensors
 
@@ -79,10 +98,10 @@ One `sensor` per in-range site and selected fuel. State is the reported bowser p
 
 | Purpose | Typical default in UI | Notes |
 |---------|----------------------|--------|
-| Best price near your reference point (“nearby”) | **Enabled** | Uses tracker coordinates when configured, else zone center. |
-| Best price in Queensland | Disabled | Master entry only; enable under **Entities** if needed. |
-| Best price across all configured areas | Disabled | Master entry only. |
-| Best price labeled with zone name (“local”) | Disabled | Legacy-style summary tied to the configured zone name. |
+| Best price near your reference point (“nearby”) | **Enabled** | Uses tracker coordinates when configured, else the zone centre. |
+| Best price in Queensland | Disabled | One per fuel tracked anywhere; enable under **Entities** if needed. |
+| Best price across all configured areas | Disabled | Cheapest of every location's best; follows tracked people as they move. |
+| Best price named after the zone (“local”) | Disabled | Older-style summary named after the zone. |
 
 **Diagnostic sensor**  
 **Last API response** (`sensor` with device class timestamp): disabled by default; shows when shared API data was last refreshed successfully.
@@ -128,7 +147,7 @@ Includes **`fuel_id`**, **`fuel_label`**, **`station_name`**, **`address`**, opt
 
 ## Long-term statistics
 
-Price sensors use **`state_class: measurement`** with a **c/L** unit. Home Assistant records **min**, **max**, and **mean** over time, which matches a spot price that moves up and down. They are **not** cumulative meters: `total` / `total_increasing` semantics apply to consumptions such as energy or water, not to a sequence of price readings.
+Price sensors use **`state_class: measurement`** with a **c/L** unit. Home Assistant records **min**, **max**, and **mean** over time, which matches a spot price that moves up and down. They are **not** running totals: `total` / `total_increasing` semantics apply to consumptions such as energy or water, not to a sequence of price readings.
 
 ### Device class
 
@@ -140,58 +159,42 @@ The **Last API response** diagnostic uses **`device_class: timestamp`**, which m
 
 | Action | Description |
 |--------|-------------|
-| `qld_servo_price.refresh_prices` | Triggers a refresh for every loaded config entry. |
+| `qld_servo_price.refresh_prices` | Refreshes prices for every location now. |
 
-**Behavior**
+**Behaviour**
 
-- If shared API data is **older than five minutes**, the next refresh performs a network fetch and updates the shared cache.
-- If data is **newer than five minutes**, entries **recompute** from the cached payload (no extra upstream call).
+- If the last download is **older than five minutes**, the refresh downloads the prices again.
+- If it is **newer than five minutes**, the refresh reuses it (no extra call to the API).
 
 **Failures**
 
-- If any entry fails during the run, Home Assistant surfaces a translated error after other entries have been processed; failed config entry IDs are included in the message. Check logs for per-entry detail.
-- If the API rejects the token, the integration starts **reauthentication** for that entry and may raise a **Repairs** issue.
-- During shared API outages, warning logs are throttled at integration scope (first warning only) and one recovery info log is emitted after a successful fetch.
+- If the download fails, the action reports an error and the sensors show **unavailable** until the next successful refresh.
+- If the API rejects the token, Home Assistant starts **reauthentication**; enter a new token once and every location uses it.
+- During an outage Home Assistant logs one error, and one info line when prices come back.
 
 YAML for **Developer tools** and automation patterns: see [Examples](#examples) and [docs/integration-operations.md](docs/integration-operations.md).
 
 ## Data updates
 
-- Each config entry polls on a **fixed six-hour** schedule (not user-configurable).
-- All entries share **one** raw API payload stored under the integration domain.
-- The shared cache **TTL is five minutes**; back-to-back manual refreshes inside that window reuse the same download.
+- Prices download on a **fixed six-hour** schedule (not user-configurable). One download serves every location.
+- A download is reused for **five minutes**, so back-to-back manual refreshes don't call the API again.
+- When a tracked person moves, their location's sensors update from the last download straight away, with no API call and without delaying the next scheduled download.
 
 ## Diagnostics
 
-From **Settings** > **Devices & services** > **QLD Service Station Prices** > your device, use **Download diagnostics**. Secrets such as the subscriber token are redacted in the file.
+From **Settings** > **Devices & services** > **QLD Service Station Prices**, use **Download diagnostics** on the integration's menu. Secrets such as the subscriber token are redacted in the file.
 
 ## Examples
 
-### Automation (Home Assistant 2024.2+)
-
-Use the **`actions`** key for the step list:
+### Automation
 
 ```yaml
 automation:
   - alias: "Refresh fuel prices before a trip"
-    trigger:
-      - platform: time
+    triggers:
+      - trigger: time
         at: "07:00:00"
     actions:
-      - action: qld_servo_price.refresh_prices
-```
-
-### Automation (Home Assistant 2024.1)
-
-On 2024.1 only, use the legacy **`action`** key instead of **`actions`** at the sequence level:
-
-```yaml
-automation:
-  - alias: "Refresh fuel prices before a trip"
-    trigger:
-      - platform: time
-        at: "07:00:00"
-    action:
       - action: qld_servo_price.refresh_prices
 ```
 
@@ -209,28 +212,26 @@ With geolocation entities enabled: add **Geolocation sources** and choose **`qld
 
 ## Removal
 
+To remove one location, open **QLD Service Station Prices** under **Settings** > **Devices & services**, then use **Delete** on that location's menu. Its entities go with it.
+
+To remove the integration:
+
 1. **Settings** > **Devices & services**
 2. Open **QLD Service Station Prices**
-3. Select the config entry
-4. **Delete** (menu) and confirm
-5. Clean up dashboards, scripts, and automations that referenced those entities
+3. **Delete** (integration menu) and confirm
+4. Clean up dashboards, scripts, and automations that referenced those entities
 
 ## Known limitations
 
 - Timeliness and coverage depend on **Fuel Prices QLD** and retailer reporting obligations.
 - Without valid coordinates on the selected zone or tracker, distance filtering and comparisons are unreliable.
-- The **five-minute** shared cache limits how often upstream data changes even if you poll or call the refresh action frequently.
-- Each location source may only be configured **once**; duplicates are blocked.
+- The **five-minute** reuse window limits how often prices can change even if you call the refresh action frequently.
+- Each zone or tracker can be one location only; duplicates are refused.
+- One token per Home Assistant: the integration can only be added once.
 
 ## Discovery
 
-The Integration Quality Scale rules **`discovery`** and **`discovery-update-info`** are **not applicable**. This is a **cloud** integration that requires a **subscriber token** and user-chosen location context. There is no LAN device or broadcast protocol to discover.
-
-## Screenshots
-
-![Three fuel sensors on a dashboard](previews/preview2.png "Example: multiple fuel price sensors on a dashboard")
-
-![Sensor more-info with attributes](previews/preview1.jpg "Example: sensor details and attributes")
+There is nothing to discover: this is a cloud service that needs a token and the locations you choose.
 
 ## AI tooling and authorship notice
 
@@ -245,5 +246,3 @@ This notice expresses intent and expectations; it does not replace the terms of 
 This integration builds on **[qld_fuel-hass](https://github.com/spusuf/qld_fuel-hass)** by **Yusuf Nayab**. Development here started from upstream **[v.2.0.0](https://github.com/spusuf/qld_fuel-hass/releases/tag/v.2.0.0)** (zone-based tracking and multiple instances), then continued as a separate project under domain `qld_servo_price`.
 
 Legal and lineage detail: [NOTICE](NOTICE). Upstream is not affiliated with this fork unless its maintainers choose to participate.
-
-Published repositories should set **`documentation`** and **`issue_tracker`** in [`custom_components/qld_servo_price/manifest.json`](custom_components/qld_servo_price/manifest.json) to real URLs (placeholders may remain until you publish).
