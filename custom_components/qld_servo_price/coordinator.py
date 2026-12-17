@@ -202,7 +202,10 @@ class QldFuelDataUpdateCoordinator(DataUpdateCoordinator):  # type: ignore[misc]
         if not raw_data:
             return
         self._last_resolved_coords = self.resolve_entry_coords()[:2]
-        self.async_set_updated_data(self._process_raw_data(raw_data))
+        # Not async_set_updated_data: that also reschedules the next poll, so a
+        # tracker that moves more often than the poll interval stops price updates.
+        self.data = self._process_raw_data(raw_data)
+        self.async_update_listeners()
 
     async def async_shutdown(self) -> None:
         """Remove listeners on unload."""
